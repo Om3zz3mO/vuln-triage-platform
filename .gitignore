@@ -10,3 +10,4 @@ data/*.csv
 .terraform
 /data/processed/
 models/
+triage.db*

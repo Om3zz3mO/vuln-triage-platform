@@ -38,3 +38,8 @@
 - [ ] Re-estimate stratum shares and sampling probabilities from the first audit round
 - [ ] Review a sample of escalated findings so the reviewer can record false positives (for the FP counter)
 - [ ] Re-score job for findings escalated because the scorer was unavailable
+- [ ] triage-api auth (or NetworkPolicy) before it leaves loopback
+- [ ] Re-score job for findings escalated with reason scorer_unavailable
+- [ ] FP counter: sample escalated findings for review so false positives are measured too
+- [ ] Persist the model version with each audit item and handle stratum boundaries after a model change
+- [ ] Prometheus rule: alert on a sustained rate of scorer_unavailable escalations

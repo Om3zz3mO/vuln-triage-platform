@@ -1,9 +1,17 @@
 package main
 
 import (
+	"context"
+	"errors"
 	"fmt"
+	"log"
+	"math/rand/v2"
 	"net/http"
+	"os/signal"
+	"syscall"
 	"time"
+
+	"github.com/prometheus/client_golang/prometheus"
 )
 
 func healthHandler(w http.ResponseWriter, _ *http.Request) {
@@ -12,15 +20,41 @@ func healthHandler(w http.ResponseWriter, _ *http.Request) {
 }
 
 func main() {
-	mux := http.NewServeMux()
-	mux.HandleFunc("/healthz", healthHandler)
-	srv := &http.Server{
-		Addr:              ":8080",
-		Handler:           mux,
+	cfg, err := loadConfig()
+	if err != nil {
+		log.Fatal(err)
+	}
+	store, err := OpenStore(cfg.DBPath)
+	if err != nil {
+		log.Fatal(err)
+	}
+	reg := prometheus.NewRegistry()
+	srv := NewServer(store, NewScorerClient(cfg.ScorerURL, cfg.ScorerTimeout), NewMetrics(reg), reg,
+		cfg.AuditProbs, cfg.ScorerTimeout, rand.Float64)
+
+	httpSrv := &http.Server{
+		Addr:              cfg.Addr,
+		Handler:           srv.Routes(),
 		ReadHeaderTimeout: 5 * time.Second,
+		ReadTimeout:       15 * time.Second,
+		WriteTimeout:      30 * time.Second,
+		IdleTimeout:       60 * time.Second,
 	}
-	fmt.Println("triage-api listening on :8080")
-	if err := srv.ListenAndServe(); err != nil {
-		fmt.Println(err)
+	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
+	defer stop()
+	done := make(chan struct{})
+	go func() {
+		<-ctx.Done()
+		sctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		_ = httpSrv.Shutdown(sctx)
+		close(done)
+	}()
+
+	log.Printf("triage-api listening on %s (scorer %s)", cfg.Addr, cfg.ScorerURL)
+	if err := httpSrv.ListenAndServe(); !errors.Is(err, http.ErrServerClosed) {
+		log.Fatal(err)
 	}
+	<-done
+	_ = store.Close()
 }
