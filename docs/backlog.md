@@ -19,3 +19,6 @@
 - [ ] Transformers: repeat the cheapest (DistilBERT) with 3 seeds and more epochs before concluding anything about it
 - [ ] Parallel runs on both T4s (one model per GPU, CUDA_VISIBLE_DEVICES) for the next Kaggle round
 - [ ] Note in docs/evaluation.md: transformers saw about 21k samples per epoch, not the full train set
+- [ ] Vendor-unseen breakdown for product-free LR (preds_noprod.parquet is saved)
+- [ ] Revisit the missing-product shortcut if NVD enrichment practice is verified
+- [ ] State in docs/evaluation.md that "product-free" still sees vendor names in the description text

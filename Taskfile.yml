@@ -79,3 +79,8 @@ tasks:
     desc: Compare all models including transformers
     cmds:
       - ml/.venv/Scripts/python ml/compare_all.py
+
+  eval:productfree:
+    desc: Product-free retraining and subset sensitivity analysis
+    cmds:
+      - ml/.venv/Scripts/python ml/product_free.py
