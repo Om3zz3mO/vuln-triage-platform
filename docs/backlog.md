@@ -27,3 +27,10 @@
 - [ ] Choose and document the default review budget (5% gives 51% recall, 10% gives 69%); it is a capacity decision
 - [ ] Dockerfile for the scorer must include features.py and mount the model via SCORER_MODEL_PATH
 - [ ] Note: the audit's human "should have been escalated" label differs from KEV membership
+- [ ] Check whether the top false positives were exploited outside KEV (feeds the review rubric)
+- [ ] Vendor-unseen breakdown for the serving model
+- [ ] Combine EPSS and the model (23 non-early missed positives are in EPSS's top 5%); EPSS stays out of training features
+- [ ] Low-severity exploited CVEs (CVSS < 7: 2 of 35 caught): is a rule or a second model warranted?
+- [ ] Audit rubric: define "should have been escalated" so reviewers agree (include a second-reviewer overlap sample)
+- [ ] Report the audit rate and the KEV-based rate (0.23% at 5% budget) as different quantities
+- [ ] Re-estimate stratum shares from the first real audit round; simulation tuned on test labels is optimistic
