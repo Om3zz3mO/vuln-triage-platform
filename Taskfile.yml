@@ -69,3 +69,13 @@ tasks:
     desc: Paired bootstrap differences and vendor-familiarity breakdown
     cmds:
       - ml/.venv/Scripts/python ml/robustness.py
+
+  data:kaggle:
+    desc: Export scrubbed text datasets for Kaggle
+    cmds:
+      - ml/.venv/Scripts/python ml/export_kaggle.py
+
+  eval:compare:
+    desc: Compare all models including transformers
+    cmds:
+      - ml/.venv/Scripts/python ml/compare_all.py

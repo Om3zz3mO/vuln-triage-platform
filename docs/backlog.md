@@ -14,3 +14,8 @@
 - [ ] Verify NVD's KEV-prioritized enrichment against NVD's own statements before citing it
 - [ ] Raise bootstrap resamples to 1000 for the paired differences
 - [ ] Report the vendor-familiarity breakdown in docs/evaluation.md with the n=55 caveat
+- [ ] Add scrubbed text-only TF-IDF+LR to compare_all.py with bootstrap CIs (the fair text-only comparator)
+- [ ] Product-free ablation and "has product data" subset (test CVEs without product data have 0 positives)
+- [ ] Transformers: repeat the cheapest (DistilBERT) with 3 seeds and more epochs before concluding anything about it
+- [ ] Parallel runs on both T4s (one model per GPU, CUDA_VISIBLE_DEVICES) for the next Kaggle round
+- [ ] Note in docs/evaluation.md: transformers saw about 21k samples per epoch, not the full train set
