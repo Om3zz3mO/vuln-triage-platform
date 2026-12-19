@@ -61,7 +61,7 @@ The served model is the product-free TF-IDF + LR. It can score a CVE at publicat
 
 For comparison, the rule "CVSS ≥ 9" flags 12.9% of CVEs for 39% recall and 1.35% precision on all positives (not computed on the fair view).
 
-The miss rate among dismissed CVEs is about 0.2%, so a random sample of 200 dismissed CVEs is expected to contain under one exploited CVE. The audit loop therefore uses stratified, weighted sampling.
+The miss rate among dismissed CVEs is about 0.2%, so a random sample of 200 dismissed CVEs is expected to contain under one exploited CVE (in simulation it finds none 63% of the time). The audit loop therefore samples dismissed CVEs by stratum with equal allocation. In simulation this finds misses far more often (no miss in 21% of 200-item audits) but does not make the estimated rate precise: at 200 audits its spread is still larger than the rate itself. See [audit_design.md](audit_design.md).
 
 ## Failure analysis (5% budget)
 

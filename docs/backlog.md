@@ -34,3 +34,7 @@
 - [ ] Audit rubric: define "should have been escalated" so reviewers agree (include a second-reviewer overlap sample)
 - [ ] Report the audit rate and the KEV-based rate (0.23% at 5% budget) as different quantities
 - [ ] Re-estimate stratum shares from the first real audit round; simulation tuned on test labels is optimistic
+- [ ] Replace the simulation's audit interval with one that is informative (exact or resampling-based)
+- [ ] Re-estimate stratum shares and sampling probabilities from the first audit round
+- [ ] Review a sample of escalated findings so the reviewer can record false positives (for the FP counter)
+- [ ] Re-score job for findings escalated because the scorer was unavailable
