@@ -1,0 +1,19 @@
+version: "3"
+
+tasks:
+  test:go:
+    desc: Run Go tests
+    cmds:
+      - go test ./...
+
+  test:py:
+    desc: Run scorer tests
+    dir: services/scorer
+    cmds:
+      - .venv/Scripts/python -m pytest
+
+  test:
+    desc: Run all tests
+    cmds:
+      - task: test:go
+      - task: test:py
