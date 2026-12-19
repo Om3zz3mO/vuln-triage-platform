@@ -84,3 +84,13 @@ tasks:
     desc: Product-free retraining and subset sensitivity analysis
     cmds:
       - ml/.venv/Scripts/python ml/product_free.py
+
+  model:build:
+    desc: Train the serving model and write models/scorer.joblib
+    cmds:
+      - ml/.venv/Scripts/python ml/final_model.py
+
+  eval:sweep:
+    desc: Review-budget sweep for the serving model
+    cmds:
+      - ml/.venv/Scripts/python ml/threshold_sweep.py
