@@ -44,3 +44,8 @@ tasks:
     desc: Build labeled dataset with time split
     cmds:
       - ml/.venv/Scripts/python ml/build_dataset.py
+  
+  eval:baselines:
+    desc: Compute CVSS and EPSS baselines, write docs/baseline_pr_curve.png
+    cmds:
+      - ml/.venv/Scripts/python ml/baselines.py
