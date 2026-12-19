@@ -17,3 +17,30 @@ tasks:
     cmds:
       - task: test:go
       - task: test:py
+  
+  data:kev:
+    desc: Download CISA KEV
+    cmds:
+      - ml/.venv/Scripts/python ml/download_kev.py
+
+  data:epss:
+    desc: Download monthly EPSS snapshots
+    cmds:
+      - ml/.venv/Scripts/python ml/download_epss.py
+
+  data:nvd:
+    desc: Download NVD CVEs (resumable, set NVD_API_KEY)
+    cmds:
+      - ml/.venv/Scripts/python ml/download_nvd.py
+
+  data:
+    desc: Download all raw data
+    cmds:
+      - task: data:kev
+      - task: data:epss
+      - task: data:nvd
+
+  data:build:
+    desc: Build labeled dataset with time split
+    cmds:
+      - ml/.venv/Scripts/python ml/build_dataset.py
