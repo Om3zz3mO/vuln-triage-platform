@@ -22,3 +22,8 @@
 - [ ] Vendor-unseen breakdown for product-free LR (preds_noprod.parquet is saved)
 - [ ] Revisit the missing-product shortcut if NVD enrichment practice is verified
 - [ ] State in docs/evaluation.md that "product-free" still sees vendor names in the description text
+- [ ] Add an EPSS row to the threshold sweep for context
+- [ ] Stratified, weighted audit sampling (random sampling expects <1 miss in 200 dismissed); simulate on test data first
+- [ ] Choose and document the default review budget (5% gives 51% recall, 10% gives 69%); it is a capacity decision
+- [ ] Dockerfile for the scorer must include features.py and mount the model via SCORER_MODEL_PATH
+- [ ] Note: the audit's human "should have been escalated" label differs from KEV membership

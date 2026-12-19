@@ -94,3 +94,8 @@ tasks:
     desc: Review-budget sweep for the serving model
     cmds:
       - ml/.venv/Scripts/python ml/threshold_sweep.py
+
+  eval:failures:
+    desc: Failure analysis tables and example cases
+    cmds:
+      - ml/.venv/Scripts/python ml/failure_analysis.py
