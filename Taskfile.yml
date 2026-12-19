@@ -59,3 +59,8 @@ tasks:
     desc: Description-leakage prevalence and ablations
     cmds:
       - ml/.venv/Scripts/python ml/leakage_check.py
+
+  train:gb:
+    desc: Train gradient boosting and compare all models with bootstrap CIs
+    cmds:
+      - ml/.venv/Scripts/python ml/train_gb.py
