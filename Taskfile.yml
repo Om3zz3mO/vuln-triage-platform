@@ -49,3 +49,13 @@ tasks:
     desc: Compute CVSS and EPSS baselines, write docs/baseline_pr_curve.png
     cmds:
       - ml/.venv/Scripts/python ml/baselines.py
+
+  train:tfidf:
+    desc: Train TF-IDF + logistic regression and evaluate on the test set
+    cmds:
+      - ml/.venv/Scripts/python ml/train_tfidf.py
+
+  train:leakage:
+    desc: Description-leakage prevalence and ablations
+    cmds:
+      - ml/.venv/Scripts/python ml/leakage_check.py
