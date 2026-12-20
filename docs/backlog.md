@@ -53,3 +53,10 @@
 - [x] Reconcile the Traefik fetch against the repository-scoped endpoint (done; repository source added)
 - [ ] Advisories with no CVE id (about a third of the repository's): decide whether to ingest them under their GHSA id
 - [ ] Traefik fetch is not scheduled; decide whether CI or a Kubernetes CronJob runs it
+- [ ] Investigate why 0 of 70 Traefik advisories were flagged (CVSS presence check, sensitivity probe, KEV membership of the CVE set)
+- [ ] Decide the policy for findings without a CVSS vector (the model was trained mostly on CVEs that have one)
+- [ ] Second pilot of the rewritten rubric on the remaining 45 queued items
+- [ ] Explain the 63 to 70 kept difference (repository copies may carry CVE ids the global copies lack)
+- [ ] Decide and implement the policy for findings without a CVSS vector (recommended: do not dismiss on the model's score; escalate with reason no_cvss). Record it as decisions/002 and add a table-driven test in triage-api
+- [ ] Quantify the effect on the test set: blank the CVSS fields for test positives, rescore with the serving model, compare percentiles
+- [ ] Repeat the sensitivity probe on more texts

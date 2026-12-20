@@ -125,6 +125,9 @@ func TestRunDryRunSendsNothing(t *testing.T) {
 	if !strings.Contains(out.String(), "Dry run") || !strings.Contains(out.String(), "kept 2") {
 		t.Fatalf("unexpected output: %s", out.String())
 	}
+	if !strings.Contains(out.String(), "1 of 2 kept finding(s) have a CVSS vector") {
+		t.Fatalf("missing the CVSS vector count: %s", out.String())
+	}
 }
 
 func TestRunSendsParsedFindings(t *testing.T) {

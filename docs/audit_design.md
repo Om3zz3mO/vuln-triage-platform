@@ -39,3 +39,8 @@ At this audit size a rate near 0.2% cannot be pinned down, whatever the sampling
 2. Percentiles are relative to the 2024-2025 test-set score distribution. A stream of container-image scan findings will have a different distribution, so stratum sizes may be unbalanced. The estimator uses stratum sizes counted from the database, not the simulation's shares.
 3. The reviewer's "should have been escalated" judgment is subjective. A second reviewer rates an overlap sample so agreement can be reported.
 4. "Unclear" verdicts are reported separately, and the estimate is given with unclear counted as no miss (lower bound) and as a miss (upper bound).
+
+
+## What the pilot showed about the audit question
+
+In the first pilot, 24 of 25 reviewed dismissals were judged "should have been escalated" under a broad rubric, while none of the CVEs checked was in KEV. The model predicts KEV listing and the rubric asked a broader question, so the audit rate and the KEV-based rate can differ by a large margin, and a high audit rate on a population of serious advisories is not by itself evidence that the model is broken. The rubric was rewritten to tie "escalate" to expected exploitation in the wild under limited capacity, and every audit report states which question reviewers answered.

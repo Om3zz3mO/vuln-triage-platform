@@ -81,6 +81,7 @@ Tables: [docs/failure_analysis.md](failure_analysis.md).
 4. **Later periods.** Performance may decline as the data moves away from the training period.
 5. **Vendor statements of exploitation.** The model never sees them (scrubbed). If a vendor says a CVE is exploited, escalate by rule.
 6. **Probabilities.** Scores are not calibrated. Percentiles are relative to the 2024–2025 test distribution, which may differ from a live scan stream.
+7. **Findings without a CVSS vector.** In one probe, the same description moved from the 93rd to the 2nd percentile when the CVSS vector and score were removed. Training CVEs without a vector are mostly older ones (67% of train CVEs had one, against 100% of test CVEs), which likely teaches the model to read a missing vector as low risk. A finding without a vector should not be dismissed on the model's score alone.
 
 ## Limitations
 

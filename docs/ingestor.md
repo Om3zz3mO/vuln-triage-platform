@@ -25,11 +25,31 @@
 
 ## Traefik advisory coverage
 
-The `traefik` command merges two sources by GHSA id, with the repository copy winning on duplicates:
+The `traefik` command merges two sources by GHSA id. If an advisory is in both, the repository copy is kept.
 
-1. The repository's published advisories (`/repos/traefik/traefik/security-advisories?state=published`), which works without authentication.
-2. The reviewed global advisory database entries for the three Go module paths (`github.com/traefik/traefik`, `/v2`, `/v3`).
+1. The repository's published advisories (`/repos/traefik/traefik/security-advisories?state=published`).
+2. Reviewed entries in the global advisory database for three Go module paths: `github.com/traefik/traefik`, `github.com/traefik/traefik/v2` and `github.com/traefik/traefik/v3`.
 
-Reconciled by GHSA id on <date>: the repository listed 105 published advisories and the global database returned 79 for the three modules, 70 of them in both. Of the 35 advisories only in the repository, 33 had no CVE id or were withdrawn. The other 2 were missed by a global-only fetch: one is in the global database but with the package named just `Traefik` (so a module-path search cannot match it), and one was published in the repository but is absent from the global database. 9 advisories are only in the global database, so both sources are used.
+Both sources are needed. In the check below, a global-only fetch missed two advisories that have CVE ids, and the repository listing lacked nine that only the global database has.
 
-Advisories without a CVE id are skipped and counted. Several describe dependency issues whose own CVEs are reported separately when an image is scanned. A newly published advisory can reach the global database weeks after the repository (27 days in one observed case) or not at all, which is why the repository is read directly. Newly published advisories appear after a CVE is assigned and the command is re-run.
+Reconciled on <date you ran it>:
+
+| | Records |
+|---|---:|
+| Repository, published | 105 |
+| Global database only (not in the repository list) | 9 |
+| **Unique records** | **114** |
+| Kept (have a CVE id, not withdrawn, affect a Traefik module) | 70 |
+| Skipped: no CVE id | 37 |
+| Skipped: withdrawn | 5 |
+| Skipped: affect other packages | 2 |
+
+Observations behind the design:
+
+- One advisory is in the global database but names its package just `Traefik`, so a module-path search cannot match it. It was published there 27 days after the repository copy.
+- One advisory is published in the repository but the global API returned 404 for it (reviewed and unreviewed).
+- Unreviewed global advisories for the three modules numbered 0 at the time, so excluding them loses nothing.
+
+Advisories without a CVE id are skipped and counted. Some of them appear to describe dependency issues (a Go standard library or gRPC bug, for example) that would be reported under their own CVEs when an image is scanned, but this has not been checked advisory by advisory. Newly published advisories appear after a CVE is assigned and the command is re-run.
+
+Unauthenticated GitHub requests have a low rate limit. A run makes about 6 to 8 requests. Set `GITHUB_TOKEN` to raise the limit.

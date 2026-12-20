@@ -114,6 +114,13 @@ func run(ctx context.Context, args []string, in io.Reader, out, errOut io.Writer
 	if ps.SkippedUnrelated > 0 {
 		fmt.Fprintf(out, "Also skipped %d advisory(ies) that do not affect the requested packages.\n", ps.SkippedUnrelated)
 	}
+	withVector := 0
+	for _, f := range findings {
+		if f.CVSSVector != nil {
+			withVector++
+		}
+	}
+	fmt.Fprintf(out, "%d of %d kept finding(s) have a CVSS vector.\n", withVector, len(findings))
 
 	if *dry {
 		fmt.Fprintln(out, "Dry run: nothing was sent.")
