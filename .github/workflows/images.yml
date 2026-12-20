@@ -49,11 +49,11 @@ jobs:
       - name: Smoke test triage-api
         if: matrix.service == 'triage-api'
         run: |
-          docker run -d --name t -p 8080:8080 triage-api:ci
+          docker run -d --name triage-api-ci -p 8080:8080 triage-api:ci
           for i in $(seq 1 20); do curl -fsS localhost:8080/healthz && break; sleep 1; done
-          docker logs t
+          docker logs triage-api-ci
           curl -fsS localhost:8080/healthz
-          docker rm -f t
+          docker rm -f triage-api-ci
 
   scorer-image:
     runs-on: ubuntu-latest
@@ -71,9 +71,9 @@ jobs:
         run: test "$(docker inspect -f '{{.Config.User}}' scorer:ci)" = "65532:65532"
       - name: Smoke test (alive, but not ready without a model)
         run: |
-          docker run -d --name s -p 8000:8000 scorer:ci
+          docker run -d --name scorer-ci -p 8000:8000 scorer:ci
           for i in $(seq 1 30); do curl -fsS localhost:8000/healthz && break; sleep 1; done
-          docker logs s
+          docker logs scorer-ci
           curl -fsS localhost:8000/healthz
           test "$(curl -s -o /dev/null -w '%{http_code}' localhost:8000/readyz)" = "503"
-          docker rm -f s
+          docker rm -f scorer-ci
