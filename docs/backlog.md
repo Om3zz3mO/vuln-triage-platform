@@ -65,3 +65,8 @@
 - [ ] A re-decide job for findings stored before a policy change
 - [ ] Sample escalated findings for review, so false positives (including no_cvss escalations) are measured
 - [ ] Prometheus rule: alert if the no_cvss share of findings is unusually high
+- [ ] Pin base images by digest and GitHub Actions by commit SHA
+- [ ] Split services/scorer/requirements.txt into runtime and dev lists so the image has no test libraries
+- [ ] Stand-in scorer model for CI (shared with test_score.py) so the kind smoke test can reach /readyz 200
+- [ ] triage-api authentication before it is exposed beyond a cluster
+- [ ] Decide whether the reviewer image is useful (it is an interactive CLI) or only the ingestor image is needed

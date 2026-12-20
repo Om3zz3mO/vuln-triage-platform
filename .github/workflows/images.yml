@@ -1,0 +1,79 @@
+name: Images
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  hadolint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hadolint/hadolint-action@v3.1.0
+        with:
+          dockerfile: deploy/docker/go.Dockerfile
+          failure-threshold: warning
+      - uses: hadolint/hadolint-action@v3.1.0
+        with:
+          dockerfile: deploy/docker/scorer.Dockerfile
+          failure-threshold: warning
+
+  go-images:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        service: [triage-api, ingestor, reviewer]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read the Go version from go.mod
+        id: gov
+        run: echo "version=$(awk '/^go /{print $2}' go.mod)" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: deploy/docker/go.Dockerfile
+          build-args: |
+            GO_VERSION=${{ steps.gov.outputs.version }}
+            SERVICE=${{ matrix.service }}
+          load: true
+          push: false
+          tags: ${{ matrix.service }}:ci
+      - name: Image runs as a non-root user
+        run: test "$(docker inspect -f '{{.Config.User}}' ${{ matrix.service }}:ci)" = "65532:65532"
+      - name: Smoke test triage-api
+        if: matrix.service == 'triage-api'
+        run: |
+          docker run -d --name t -p 8080:8080 triage-api:ci
+          for i in $(seq 1 20); do curl -fsS localhost:8080/healthz && break; sleep 1; done
+          docker logs t
+          curl -fsS localhost:8080/healthz
+          docker rm -f t
+
+  scorer-image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: deploy/docker/scorer.Dockerfile
+          load: true
+          push: false
+          tags: scorer:ci
+      - name: Image runs as a non-root user
+        run: test "$(docker inspect -f '{{.Config.User}}' scorer:ci)" = "65532:65532"
+      - name: Smoke test (alive, but not ready without a model)
+        run: |
+          docker run -d --name s -p 8000:8000 scorer:ci
+          for i in $(seq 1 30); do curl -fsS localhost:8000/healthz && break; sleep 1; done
+          docker logs s
+          curl -fsS localhost:8000/healthz
+          test "$(curl -s -o /dev/null -w '%{http_code}' localhost:8000/readyz)" = "503"
+          docker rm -f s
