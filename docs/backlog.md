@@ -43,3 +43,4 @@
 - [ ] FP counter: sample escalated findings for review so false positives are measured too
 - [ ] Persist the model version with each audit item and handle stratum boundaries after a model change
 - [ ] Prometheus rule: alert on a sustained rate of scorer_unavailable escalations
+- [ ] Scorer latency histogram: observe successful calls only, or label by outcome (failed calls currently count as fast requests)

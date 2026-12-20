@@ -104,3 +104,8 @@ tasks:
     desc: Simulate stratified audit sampling on the test set
     cmds:
       - ml/.venv/Scripts/python ml/audit_simulation.py
+
+  audit:report:
+    desc: Print audit counts and the estimated miss rate
+    cmds:
+      - go run ./services/reviewer summary
