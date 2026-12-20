@@ -34,6 +34,7 @@ var (
 
 // ParseStats counts what a parser kept and why it dropped the rest.
 // Seen = Kept + Duplicates + SkippedNoCVE + SkippedNoText + SkippedWithdrawn.
+// Seen = Kept + Duplicates + SkippedNoCVE + SkippedNoText + SkippedWithdrawn + SkippedUnrelated.
 type ParseStats struct {
 	Seen             int
 	Kept             int
@@ -41,6 +42,7 @@ type ParseStats struct {
 	SkippedNoCVE     int
 	SkippedNoText    int
 	SkippedWithdrawn int
+	SkippedUnrelated int
 }
 
 func normalizeCVE(id string) (string, bool) {

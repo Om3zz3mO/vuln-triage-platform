@@ -15,8 +15,10 @@ import (
 
 const (
 	defaultURL = "http://127.0.0.1:8080"
-	usage      = "usage:\n  ingestor trivy -file report.json|- [-url URL] [-workers N] [-dry-run]\n" +
-		"  ingestor osv   -file record.json|- -target NAME [-url URL] [-workers N] [-dry-run]\n"
+	usage      = "usage:\n" +
+		"  ingestor trivy   -file report.json|- [-url URL] [-workers N] [-dry-run]\n" +
+		"  ingestor osv     -file record.json|- -target NAME [-url URL] [-workers N] [-dry-run]\n" +
+		"  ingestor traefik [-file advisories.json|-] [-github-url URL] [-url URL] [-workers N] [-dry-run]\n"
 )
 
 func getenv(key, def string) string {
@@ -37,8 +39,41 @@ func openInput(path string, stdin io.Reader) (io.Reader, func(), error) {
 	return f, func() { _ = f.Close() }, nil
 }
 
+type options struct {
+	file, target, ghURL string
+}
+
+func loadFindings(ctx context.Context, kind string, o options, stdin io.Reader) ([]Finding, ParseStats, error) {
+	if kind == "traefik" && o.file == "" {
+		c := &ghsaClient{
+			base:   strings.TrimRight(o.ghURL, "/"),
+			token:  os.Getenv("GITHUB_TOKEN"),
+			client: &http.Client{Timeout: 30 * time.Second},
+		}
+		advs, err := c.fetchTraefik(ctx)
+		if err != nil {
+			return nil, ParseStats{}, err
+		}
+		f, st := buildGHSA(advs, traefikPrefix, traefikTarget)
+		return f, st, nil
+	}
+	r, closeIn, err := openInput(o.file, stdin)
+	if err != nil {
+		return nil, ParseStats{}, err
+	}
+	defer closeIn()
+	switch kind {
+	case "trivy":
+		return parseTrivy(r)
+	case "osv":
+		return parseOSV(r, o.target)
+	default:
+		return parseGHSA(r, traefikPrefix, traefikTarget)
+	}
+}
+
 func run(ctx context.Context, args []string, in io.Reader, out, errOut io.Writer) int {
-	if len(args) == 0 || (args[0] != "trivy" && args[0] != "osv") {
+	if len(args) == 0 || (args[0] != "trivy" && args[0] != "osv" && args[0] != "traefik") {
 		fmt.Fprint(errOut, usage)
 		return 2
 	}
@@ -50,11 +85,12 @@ func run(ctx context.Context, args []string, in io.Reader, out, errOut io.Writer
 	workers := fs.Int("workers", 4, "parallel requests (1-16)")
 	dry := fs.Bool("dry-run", false, "parse only, send nothing")
 	target := fs.String("target", "", "target name (required for osv)")
+	ghURL := fs.String("github-url", ghsaAPI, "GitHub API base URL (traefik only)")
 	if err := fs.Parse(args[1:]); err != nil {
 		return 2
 	}
 	switch {
-	case *file == "":
+	case kind != "traefik" && *file == "":
 		fmt.Fprintln(errOut, "error: -file is required")
 		return 2
 	case *workers < 1 || *workers > 16:
@@ -64,29 +100,20 @@ func run(ctx context.Context, args []string, in io.Reader, out, errOut io.Writer
 		fmt.Fprintln(errOut, "error: -target is required for osv (1 to 500 characters)")
 		return 2
 	}
-
-	r, closeIn, err := openInput(*file, in)
-	if err != nil {
-		fmt.Fprintln(errOut, "error:", err)
-		return 1
+	if kind == "traefik" && *file == "" && os.Getenv("GITHUB_TOKEN") == "" {
+		fmt.Fprintln(errOut, "Note: GITHUB_TOKEN is not set, so the low unauthenticated GitHub rate limit applies.")
 	}
-	defer closeIn()
 
-	var (
-		findings []Finding
-		ps       ParseStats
-	)
-	if kind == "trivy" {
-		findings, ps, err = parseTrivy(r)
-	} else {
-		findings, ps, err = parseOSV(r, *target)
-	}
+	findings, ps, err := loadFindings(ctx, kind, options{file: *file, target: *target, ghURL: *ghURL}, in)
 	if err != nil {
 		fmt.Fprintln(errOut, "error:", err)
 		return 1
 	}
 	fmt.Fprintf(out, "Parsed %d record(s): kept %d (%d duplicate(s) within the input); skipped %d without a CVE id, %d without a description, %d withdrawn.\n",
 		ps.Seen, ps.Kept, ps.Duplicates, ps.SkippedNoCVE, ps.SkippedNoText, ps.SkippedWithdrawn)
+	if ps.SkippedUnrelated > 0 {
+		fmt.Fprintf(out, "Also skipped %d advisory(ies) that do not affect the requested packages.\n", ps.SkippedUnrelated)
+	}
 
 	if *dry {
 		fmt.Fprintln(out, "Dry run: nothing was sent.")

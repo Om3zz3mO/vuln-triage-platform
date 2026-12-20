@@ -49,3 +49,7 @@
 - [ ] Compute the CVSS base score from the vector for OSV findings
 - [ ] Policy for findings without a CVE id (currently skipped and counted)
 - [ ] Ingest Trivy misconfiguration and secret results, or document that they are out of scope
+- [ ] Verify the GitHub Advisory Database license and add attribution to docs/ingestor.md (I believe it is CC-BY 4.0; not checked)
+- [x] Reconcile the Traefik fetch against the repository-scoped endpoint (done; repository source added)
+- [ ] Advisories with no CVE id (about a third of the repository's): decide whether to ingest them under their GHSA id
+- [ ] Traefik fetch is not scheduled; decide whether CI or a Kubernetes CronJob runs it
