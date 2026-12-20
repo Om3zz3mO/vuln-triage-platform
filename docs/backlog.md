@@ -44,3 +44,8 @@
 - [ ] Persist the model version with each audit item and handle stratum boundaries after a model change
 - [ ] Prometheus rule: alert on a sustained rate of scorer_unavailable escalations
 - [ ] Scorer latency histogram: observe successful calls only, or label by outcome (failed calls currently count as fast requests)
+- [ ] Traefik advisories fetcher (verify the GitHub advisory API fields before writing it)
+- [ ] Replace the synthetic Trivy fixture with a real report generated in CI
+- [ ] Compute the CVSS base score from the vector for OSV findings
+- [ ] Policy for findings without a CVE id (currently skipped and counted)
+- [ ] Ingest Trivy misconfiguration and secret results, or document that they are out of scope
