@@ -1,72 +1,73 @@
 # Backlog
 
-- [x] Description-leakage check (done: docs/leakage_check.md; scrubbed text is the primary policy)
-- [ ] Bootstrap confidence intervals for all PR-AUC and P@k numbers (only 134 fair-view positives)
-- [ ] Discuss the scrubbing trade-off in docs/evaluation.md (removes legitimate vendor boilerplate)
-- [ ] Check whether product-family memorization hurts on unseen products (group by vendor)
-- [ ] Verify NVD attribution sentence word for word against NVD terms page
-- [ ] Verify EPSS model-version dates on first.org and add them to data/README.md
-- [ ] Move `evaluate()` out of `baselines.py` into a shared `evaluation.py`
-- [ ] Pin or enforce the KEV catalog version in `build_dataset.py`
-- [ ] Manifest completeness check (every raw file has a manifest entry)
-- [ ] Sensitivity: evaluate only CVEs that have product data (16,048 test CVEs have none, 0 positives)
-- [ ] Product-free ablation (text + CVSS + CWE only) for the "predicts at publication time" claim
-- [ ] Verify NVD's KEV-prioritized enrichment against NVD's own statements before citing it
-- [ ] Raise bootstrap resamples to 1000 for the paired differences
-- [ ] Report the vendor-familiarity breakdown in docs/evaluation.md with the n=55 caveat
-- [ ] Add scrubbed text-only TF-IDF+LR to compare_all.py with bootstrap CIs (the fair text-only comparator)
-- [ ] Product-free ablation and "has product data" subset (test CVEs without product data have 0 positives)
-- [ ] Transformers: repeat the cheapest (DistilBERT) with 3 seeds and more epochs before concluding anything about it
-- [ ] Parallel runs on both T4s (one model per GPU, CUDA_VISIBLE_DEVICES) for the next Kaggle round
-- [ ] Note in docs/evaluation.md: transformers saw about 21k samples per epoch, not the full train set
-- [ ] Vendor-unseen breakdown for product-free LR (preds_noprod.parquet is saved)
-- [ ] Revisit the missing-product shortcut if NVD enrichment practice is verified
-- [ ] State in docs/evaluation.md that "product-free" still sees vendor names in the description text
-- [ ] Add an EPSS row to the threshold sweep for context
-- [ ] Stratified, weighted audit sampling (random sampling expects <1 miss in 200 dismissed); simulate on test data first
-- [ ] Choose and document the default review budget (5% gives 51% recall, 10% gives 69%); it is a capacity decision
-- [ ] Dockerfile for the scorer must include features.py and mount the model via SCORER_MODEL_PATH
-- [ ] Note: the audit's human "should have been escalated" label differs from KEV membership
-- [ ] Check whether the top false positives were exploited outside KEV (feeds the review rubric)
-- [ ] Vendor-unseen breakdown for the serving model
-- [ ] Combine EPSS and the model (23 non-early missed positives are in EPSS's top 5%); EPSS stays out of training features
-- [ ] Low-severity exploited CVEs (CVSS < 7: 2 of 35 caught): is a rule or a second model warranted?
-- [ ] Audit rubric: define "should have been escalated" so reviewers agree (include a second-reviewer overlap sample)
-- [ ] Report the audit rate and the KEV-based rate (0.23% at 5% budget) as different quantities
-- [ ] Re-estimate stratum shares from the first real audit round; simulation tuned on test labels is optimistic
-- [ ] Replace the simulation's audit interval with one that is informative (exact or resampling-based)
-- [ ] Re-estimate stratum shares and sampling probabilities from the first audit round
-- [ ] Review a sample of escalated findings so the reviewer can record false positives (for the FP counter)
-- [ ] Re-score job for findings escalated because the scorer was unavailable
-- [ ] triage-api auth (or NetworkPolicy) before it leaves loopback
-- [ ] Re-score job for findings escalated with reason scorer_unavailable
-- [ ] FP counter: sample escalated findings for review so false positives are measured too
-- [ ] Persist the model version with each audit item and handle stratum boundaries after a model change
-- [ ] Prometheus rule: alert on a sustained rate of scorer_unavailable escalations
-- [ ] Scorer latency histogram: observe successful calls only, or label by outcome (failed calls currently count as fast requests)
-- [ ] Traefik advisories fetcher (verify the GitHub advisory API fields before writing it)
-- [ ] Replace the synthetic Trivy fixture with a real report generated in CI
-- [ ] Compute the CVSS base score from the vector for OSV findings
-- [ ] Policy for findings without a CVE id (currently skipped and counted)
-- [ ] Ingest Trivy misconfiguration and secret results, or document that they are out of scope
-- [ ] Verify the GitHub Advisory Database license and add attribution to docs/ingestor.md (I believe it is CC-BY 4.0; not checked)
-- [x] Reconcile the Traefik fetch against the repository-scoped endpoint (done; repository source added)
-- [ ] Advisories with no CVE id (about a third of the repository's): decide whether to ingest them under their GHSA id
-- [ ] Traefik fetch is not scheduled; decide whether CI or a Kubernetes CronJob runs it
-- [ ] Investigate why 0 of 70 Traefik advisories were flagged (CVSS presence check, sensitivity probe, KEV membership of the CVE set)
-- [ ] Decide the policy for findings without a CVSS vector (the model was trained mostly on CVEs that have one)
-- [ ] Second pilot of the rewritten rubric on the remaining 45 queued items
-- [ ] Explain the 63 to 70 kept difference (repository copies may carry CVE ids the global copies lack)
-- [ ] Decide and implement the policy for findings without a CVSS vector (recommended: do not dismiss on the model's score; escalate with reason no_cvss). Record it as decisions/002 and add a table-driven test in triage-api
-- [ ] Quantify the effect on the test set: blank the CVSS fields for test positives, rescore with the serving model, compare percentiles
-- [ ] Repeat the sensitivity probe on more texts
-- [ ] Quantify on the test set: blank the CVSS fields for test positives, rescore with the serving model, and compare percentiles and recall at the 5% budget
+Claims-critical items must be resolved, or explicitly caveated in the docs, before the repository is shared.
+
+## Claims-critical
+
+- [ ] Verify the NVD attribution sentence word for word against the NVD terms page (data/README.md, README.md)
+- [ ] Verify the EPSS model-version dates on first.org and add them to data/README.md
+- [ ] Verify the GitHub Advisory Database license and add attribution to docs/ingestor.md (believed CC-BY 4.0; not checked)
+- [ ] Verify NVD's enrichment practice for KEV CVEs before citing it; if verified, revisit the missing-product shortcut analysis (16,048 test CVEs without product data have 0 positives)
+- [ ] Bootstrap intervals for P@k (PR-AUC intervals exist) and 1000 resamples for the paired differences; only 134 fair-view positives
+- [ ] docs/evaluation.md: add the scrubbing trade-off (it removes legitimate vendor boilerplate), that transformers saw about 21k samples per epoch rather than the full train set, and the vendor-familiarity breakdown for the serving model with its n=55 caveat
+- [ ] Check whether the top false positives were exploited outside KEV (feeds the rubric)
+
+## Model and evaluation
+
+- [ ] Vendor-unseen breakdown for the serving model (preds_final_lr.parquet); does product-family memorization hurt on unseen vendors?
+- [ ] Add scrubbed text-only TF-IDF + LR to compare_all.py with bootstrap intervals (the fair text-only comparator for the transformers)
+- [ ] Quantify the missing-CVSS effect on the test set: blank the CVSS fields for positives, rescore with the serving model, compare percentiles and recall at the 5% budget; repeat the sensitivity probe on more texts
 - [ ] Retrain with a missing-CVSS indicator (or without CVSS features) and compare with the escalation policy
-- [ ] A re-decide job for findings stored before a policy change
-- [ ] Sample escalated findings for review, so false positives (including no_cvss escalations) are measured
-- [ ] Prometheus rule: alert if the no_cvss share of findings is unusually high
+- [ ] Add an EPSS row to the threshold sweep for context
+- [ ] Combine EPSS and the model (23 non-early missed positives are in EPSS's top 5%); EPSS stays out of the training features
+- [ ] Low-severity exploited CVEs (CVSS < 7: 2 of 35 caught): is a rule or a second model warranted?
+- [ ] Transformers: repeat DistilBERT with 3 seeds and more epochs before concluding anything; run one model per T4 in parallel next time
+- [ ] Choose and document the default review budget as a capacity decision (5% gives 51% recall, 10% gives 69%)
+- [ ] Move evaluate() out of baselines.py into a shared evaluation.py
+
+## Data pipeline
+
+- [ ] Pin or enforce the KEV catalog version in build_dataset.py
+- [ ] Manifest completeness check (every raw file has a manifest entry)
+- [ ] Compute the CVSS base score from the vector for OSV findings
+
+## Audit
+
+- [ ] Second pilot of rubric draft 2 (the first pilot database was deleted; re-ingest the Traefik advisories and the synthetic Trivy findings)
+- [ ] Second-reviewer overlap sample and an agreement statistic
+- [ ] Replace the simulation's audit interval with an informative one (exact or resampling-based)
+- [ ] Re-estimate stratum shares and sampling probabilities after the first real audit round (the simulation was tuned on test labels, so it is optimistic)
+- [ ] Sample escalated findings for review so false positives, including no_cvss escalations, are measured (FP counter)
+- [ ] Persist the model version with each audit item and handle stratum boundaries after a model change
+
+## Services
+
+- [ ] triage-api authentication (or a NetworkPolicy) before it is exposed beyond a cluster
+- [ ] Re-score / re-decide job for stored findings: scorer_unavailable escalations, policy changes, model changes
+- [ ] Scorer latency histogram: observe successful calls only, or label by outcome (failed calls currently look like fast requests)
+- [ ] Policy for findings without a CVE id (about a third of the repository's Traefik advisories; currently skipped and counted): ingest them under their GHSA id?
+- [ ] Explain the 63 to 70 kept difference in the Traefik fetch (repository copies may carry CVE ids the global copies lack)
+- [ ] Ingest Trivy misconfiguration and secret results, or document that they are out of scope
+- [ ] Replace the synthetic Trivy fixture with a real report generated in CI
+- [ ] Traefik fetch scheduling: CI or a Kubernetes CronJob
+
+## Platform
+
 - [ ] Pin base images by digest and GitHub Actions by commit SHA
 - [ ] Split services/scorer/requirements.txt into runtime and dev lists so the image has no test libraries
 - [ ] Stand-in scorer model for CI (shared with test_score.py) so the kind smoke test can reach /readyz 200
-- [ ] triage-api authentication before it is exposed beyond a cluster
 - [ ] Decide whether the reviewer image is useful (it is an interactive CLI) or only the ingestor image is needed
+- [ ] Prometheus rules: a sustained rate of scorer_unavailable escalations; an unusually high no_cvss share
+
+## Done
+
+- [x] Description-leakage check (docs/leakage_check.md); scrubbed text is the primary policy
+- [x] Product-free ablation and the has-product-data subset (docs/product_free.md)
+- [x] Vendor-unseen breakdown for the with-products models (docs/robustness.md)
+- [x] Stratified audit sampling: simulation (docs/audit_simulation.md) and implementation in triage-api
+- [x] Traefik advisories fetcher, reconciled against the repository endpoint (docs/ingestor.md)
+- [x] No-CVSS policy (docs/decisions/002-missing-cvss.md)
+- [x] Scorer image includes features.py and loads the model from SCORER_MODEL_PATH
+- [x] Investigation of why 0 of 70 Traefik advisories were flagged (docs/audit_pilot_1.md); the KEV check of the v3-only advisories was not run
+- [x] Audit rate versus KEV-based rate documented as different quantities (docs/audit_design.md)
+- [x] "Product-free is not vendor-free" stated in docs/evaluation.md
