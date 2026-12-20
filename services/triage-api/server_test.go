@@ -25,9 +25,11 @@ func (f *fakeScorer) Score(_ context.Context, _ Finding) (ScoreResult, error) {
 	return f.res, f.err
 }
 
-const okBody = `{"cve":"CVE-2024-1234","source":"trivy","target":"alpine:3.19","description":"A buffer overflow in libfoo.","cvss_vector":null,"cvss_score":7.5,"cwes":["CWE-120"]}`
+const okBody = `{"cve":"CVE-2024-1234","source":"trivy","target":"alpine:3.19","description":"A buffer overflow in libfoo.","cvss_vector":"CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H","cvss_score":7.5,"cwes":["CWE-120"]}`
 
-func newTestServer(t *testing.T, sc *fakeScorer) http.Handler {
+const noVectorBody = `{"cve":"CVE-2024-4321","source":"trivy","target":"alpine:3.19","description":"A buffer overflow in libbar.","cvss_vector":null,"cvss_score":null,"cwes":[]}`
+
+func newTestServerWith(t *testing.T, sc *fakeScorer, mutate func(*Server)) http.Handler {
 	t.Helper()
 	store, err := OpenStore(filepath.Join(t.TempDir(), "test.db"))
 	if err != nil {
@@ -36,7 +38,15 @@ func newTestServer(t *testing.T, sc *fakeScorer) http.Handler {
 	t.Cleanup(func() { _ = store.Close() })
 	reg := prometheus.NewRegistry()
 	srv := NewServer(store, sc, NewMetrics(reg), reg, [4]float64{1, 1, 1, 1}, time.Second, func() float64 { return 0 })
+	if mutate != nil {
+		mutate(srv)
+	}
 	return srv.Routes()
+}
+
+func newTestServer(t *testing.T, sc *fakeScorer) http.Handler {
+	t.Helper()
+	return newTestServerWith(t, sc, nil)
 }
 
 func do(h http.Handler, method, path, body string) *httptest.ResponseRecorder {
@@ -189,5 +199,58 @@ func TestVerdictFlowAndSummary(t *testing.T) {
 	}
 	if !strings.Contains(do(h, "GET", "/metrics", "").Body.String(), `triage_audit_verdicts_total{verdict="escalate"} 1`) {
 		t.Fatal("verdict metric missing")
+	}
+}
+
+func TestMissingCVSSIsEscalatedNotDismissed(t *testing.T) {
+	h := newTestServer(t, &fakeScorer{res: scored(false, 93)})
+	rec := do(h, "POST", "/findings", noVectorBody)
+	if rec.Code != http.StatusCreated {
+		t.Fatalf("status %d: %s", rec.Code, rec.Body)
+	}
+	var got findingResponse
+	_ = json.Unmarshal(rec.Body.Bytes(), &got)
+	if got.Action != DecisionEscalate || got.Reason != ReasonNoCVSS {
+		t.Fatalf("unexpected response: %+v", got)
+	}
+	if got.Score == nil || got.Percentile == nil {
+		t.Fatal("the model score must still be stored and returned")
+	}
+	var q []map[string]any
+	_ = json.Unmarshal(do(h, "GET", "/audit/queue", "").Body.Bytes(), &q)
+	if len(q) != 0 {
+		t.Fatal("a no_cvss escalation must not be queued for audit")
+	}
+	if !strings.Contains(do(h, "GET", "/metrics", "").Body.String(), `triage_findings_total{action="escalate",reason="no_cvss"} 1`) {
+		t.Fatal("no_cvss metric missing")
+	}
+}
+
+func TestMissingCVSSPolicyCanBeDisabled(t *testing.T) {
+	h := newTestServerWith(t, &fakeScorer{res: scored(false, 93)}, func(s *Server) { s.policy.EscalateNoCVSS = false })
+	rec := do(h, "POST", "/findings", noVectorBody)
+	var got findingResponse
+	_ = json.Unmarshal(rec.Body.Bytes(), &got)
+	if got.Action != DecisionDismiss || got.Reason != ReasonModelDismiss {
+		t.Fatalf("with the policy off the model's dismissal stands, got %+v", got)
+	}
+}
+
+func TestMissingCVSSStillReportsModelFlag(t *testing.T) {
+	h := newTestServer(t, &fakeScorer{res: scored(true, 99)})
+	var got findingResponse
+	_ = json.Unmarshal(do(h, "POST", "/findings", noVectorBody).Body.Bytes(), &got)
+	if got.Action != DecisionEscalate || got.Reason != ReasonModelFlag {
+		t.Fatalf("a flagged finding keeps the model reason, got %+v", got)
+	}
+}
+
+func TestNonCVSSVectorCountsAsMissing(t *testing.T) {
+	h := newTestServer(t, &fakeScorer{res: scored(false, 93)})
+	body := `{"cve":"CVE-2024-4322","source":"trivy","target":"t","description":"d","cvss_vector":"AV:N/AC:L/Au:N/C:P/I:P/A:P","cvss_score":7.5,"cwes":[]}`
+	var got findingResponse
+	_ = json.Unmarshal(do(h, "POST", "/findings", body).Body.Bytes(), &got)
+	if got.Action != DecisionEscalate || got.Reason != ReasonNoCVSS {
+		t.Fatalf("a CVSS v2 vector must count as missing, got %+v", got)
 	}
 }

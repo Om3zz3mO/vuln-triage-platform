@@ -60,3 +60,8 @@
 - [ ] Decide and implement the policy for findings without a CVSS vector (recommended: do not dismiss on the model's score; escalate with reason no_cvss). Record it as decisions/002 and add a table-driven test in triage-api
 - [ ] Quantify the effect on the test set: blank the CVSS fields for test positives, rescore with the serving model, compare percentiles
 - [ ] Repeat the sensitivity probe on more texts
+- [ ] Quantify on the test set: blank the CVSS fields for test positives, rescore with the serving model, and compare percentiles and recall at the 5% budget
+- [ ] Retrain with a missing-CVSS indicator (or without CVSS features) and compare with the escalation policy
+- [ ] A re-decide job for findings stored before a policy change
+- [ ] Sample escalated findings for review, so false positives (including no_cvss escalations) are measured
+- [ ] Prometheus rule: alert if the no_cvss share of findings is unusually high

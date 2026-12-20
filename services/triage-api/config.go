@@ -9,11 +9,12 @@ import (
 )
 
 type Config struct {
-	Addr          string
-	DBPath        string
-	ScorerURL     string
-	ScorerTimeout time.Duration
-	AuditProbs    [4]float64
+	Addr           string
+	DBPath         string
+	ScorerURL      string
+	ScorerTimeout  time.Duration
+	AuditProbs     [4]float64
+	EscalateNoCVSS bool
 }
 
 func getenv(key, def string) string {
@@ -57,5 +58,10 @@ func loadConfig() (Config, error) {
 		return c, err
 	}
 	c.AuditProbs = probs
+	esc, err := strconv.ParseBool(getenv("ESCALATE_NO_CVSS", "true"))
+	if err != nil {
+		return c, fmt.Errorf("ESCALATE_NO_CVSS must be true or false")
+	}
+	c.EscalateNoCVSS = esc
 	return c, nil
 }

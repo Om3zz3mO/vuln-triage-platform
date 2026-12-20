@@ -39,6 +39,7 @@ At this audit size a rate near 0.2% cannot be pinned down, whatever the sampling
 2. Percentiles are relative to the 2024-2025 test-set score distribution. A stream of container-image scan findings will have a different distribution, so stratum sizes may be unbalanced. The estimator uses stratum sizes counted from the database, not the simulation's shares.
 3. The reviewer's "should have been escalated" judgment is subjective. A second reviewer rates an overlap sample so agreement can be reported.
 4. "Unclear" verdicts are reported separately, and the estimate is given with unclear counted as no miss (lower bound) and as a miss (upper bound).
+5. Findings without a CVSS vector are escalated (docs/decisions/002-missing-cvss.md), so they never enter the dismissal strata. The estimated miss rate describes dismissals of findings that have a CVSS vector.
 
 
 ## What the pilot showed about the audit question

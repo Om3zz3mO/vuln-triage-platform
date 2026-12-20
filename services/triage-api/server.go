@@ -19,14 +19,15 @@ type Server struct {
 	scorer  Scorer
 	metrics *Metrics
 	reg     *prometheus.Registry
-	probs   [4]float64
+	policy  Policy
 	timeout time.Duration
 	rnd     func() float64
 }
 
 func NewServer(store *Store, scorer Scorer, metrics *Metrics, reg *prometheus.Registry,
 	probs [4]float64, timeout time.Duration, rnd func() float64) *Server {
-	return &Server{store: store, scorer: scorer, metrics: metrics, reg: reg, probs: probs, timeout: timeout, rnd: rnd}
+	return &Server{store: store, scorer: scorer, metrics: metrics, reg: reg,
+		policy: Policy{Probs: probs, EscalateNoCVSS: true}, timeout: timeout, rnd: rnd}
 }
 
 func (s *Server) Routes() http.Handler {
@@ -114,7 +115,7 @@ func (s *Server) handleFinding(w http.ResponseWriter, r *http.Request) {
 		s.metrics.ScorerErrors.Inc()
 		log.Printf("scorer error for %s (failing closed): %v", f.CVE, scoreErr)
 	}
-	d := decide(res, scoreErr, s.probs, s.rnd)
+	d := decide(res, scoreErr, hasCVSS(f), s.policy, s.rnd)
 
 	rec, created, err := s.store.InsertFinding(r.Context(), f, key, d)
 	if err != nil {

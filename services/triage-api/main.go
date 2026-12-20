@@ -31,6 +31,8 @@ func main() {
 	reg := prometheus.NewRegistry()
 	srv := NewServer(store, NewScorerClient(cfg.ScorerURL, cfg.ScorerTimeout), NewMetrics(reg), reg,
 		cfg.AuditProbs, cfg.ScorerTimeout, rand.Float64)
+	srv.policy.EscalateNoCVSS = cfg.EscalateNoCVSS
+	log.Printf("findings without a CVSS vector are escalated: %v", cfg.EscalateNoCVSS)
 
 	httpSrv := &http.Server{
 		Addr:              cfg.Addr,
