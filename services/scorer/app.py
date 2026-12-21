@@ -62,4 +62,4 @@ def score(req: ScoreRequest):
     q = np.asarray(bundle["ref_quantiles"])
     pct = float(np.clip(np.searchsorted(q, s, side="right") / (len(q) - 1) * 100, 0, 100))
     return ScoreResponse(score=s, percentile=pct, flag=s >= cutoff, budget=float(STATE["budget"]),
-                         model_version=bundle["meta"]["version"])
+                         model_version=bundle["meta"]["version"])import sys

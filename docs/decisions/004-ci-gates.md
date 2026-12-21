@@ -11,6 +11,7 @@ The first run is report-only so the first findings can be read and triaged befor
 - Image vulnerabilities: fail on CRITICAL and HIGH that have a fix available (`ignore-unfixed`). Unfixable findings are tracked, not blocking.
 - Misconfigurations and secrets: fail on any finding not in a documented skip list. Each skip names its reason.
 - Accepted risks live in one reviewed list with a reason and an expiry date.
+Lint (golangci-lint and ruff, both version-pinned) has been enforced since 2026-12-21. Image, configuration and secret scans are still report-only.
 
 ## Why not enforce from the start
 
