@@ -4,9 +4,16 @@ on:
   push:
     branches: [main]
   pull_request:
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
 
 permissions:
   contents: read
+
+env:
+  # false = scans report only; true = findings fail the build (docs/decisions/004-ci-gates.md)
+  ENFORCE: "false"
 
 jobs:
   hadolint:
@@ -54,6 +61,36 @@ jobs:
           docker logs triage-api-ci
           curl -fsS localhost:8080/healthz
           docker rm -f triage-api-ci
+      - name: Trivy report (all findings, JSON)
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: ${{ matrix.service }}:ci
+          format: json
+          output: trivy-${{ matrix.service }}.json
+          exit-code: "0"
+      - name: Trivy gate (fixable HIGH and CRITICAL)
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: ${{ matrix.service }}:ci
+          format: table
+          ignore-unfixed: true
+          severity: CRITICAL,HIGH
+          exit-code: ${{ env.ENFORCE == 'true' && '1' || '0' }}
+          skip-setup-trivy: true
+      - name: SBOM (Syft)
+        uses: anchore/sbom-action@v0
+        with:
+          image: ${{ matrix.service }}:ci
+          format: spdx-json
+          output-file: sbom-${{ matrix.service }}.spdx.json
+          upload-artifact: false
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reports-${{ matrix.service }}
+          path: |
+            trivy-${{ matrix.service }}.json
+            sbom-${{ matrix.service }}.spdx.json
 
   scorer-image:
     runs-on: ubuntu-latest
@@ -77,3 +114,70 @@ jobs:
           curl -fsS localhost:8000/healthz
           test "$(curl -s -o /dev/null -w '%{http_code}' localhost:8000/readyz)" = "503"
           docker rm -f scorer-ci
+      - name: Trivy report (all findings, JSON)
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: scorer:ci
+          format: json
+          output: trivy-scorer.json
+          exit-code: "0"
+      - name: Trivy gate (fixable HIGH and CRITICAL)
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: scorer:ci
+          format: table
+          ignore-unfixed: true
+          severity: CRITICAL,HIGH
+          exit-code: ${{ env.ENFORCE == 'true' && '1' || '0' }}
+          skip-setup-trivy: true
+      - name: SBOM (Syft)
+        uses: anchore/sbom-action@v0
+        with:
+          image: scorer:ci
+          format: spdx-json
+          output-file: sbom-scorer.spdx.json
+          upload-artifact: false
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reports-scorer
+          path: |
+            trivy-scorer.json
+            sbom-scorer.spdx.json
+
+  config-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Trivy misconfiguration scan
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: config
+          scan-ref: .
+          format: table
+          severity: CRITICAL,HIGH
+          exit-code: ${{ env.ENFORCE == 'true' && '1' || '0' }}
+      - name: Trivy secret scan
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: secret
+          format: table
+          exit-code: ${{ env.ENFORCE == 'true' && '1' || '0' }}
+          skip-setup-trivy: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Checkov (Dockerfiles)
+        run: |
+          pip install checkov
+          # CKV_DOCKER_2 (HEALTHCHECK) is skipped on purpose: the images are distroless, so
+          # Kubernetes probes on /healthz and /readyz replace it (docs/decisions/003-container-images.md).
+          checkov -d deploy/docker --framework dockerfile --skip-check CKV_DOCKER_2 --compact ${{ env.ENFORCE != 'true' && '--soft-fail' || '' }}
+          checkov -d deploy/docker --framework dockerfile --skip-check CKV_DOCKER_2 --output json --soft-fail > checkov-dockerfile.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reports-config
+          path: checkov-dockerfile.json

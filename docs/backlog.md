@@ -58,6 +58,11 @@ Claims-critical items must be resolved, or explicitly caveated in the docs, befo
 - [ ] Stand-in scorer model for CI (shared with test_score.py) so the kind smoke test can reach /readyz 200
 - [ ] Decide whether the reviewer image is useful (it is an interactive CLI) or only the ingestor image is needed
 - [ ] Prometheus rules: a sustained rate of scorer_unavailable escalations; an unusually high no_cvss share
+- [ ] Read the first lint and scan reports, fix the real findings, then set ENFORCE to "true" (decision 004); record accepted risks with a reason and an expiry date
+- [ ] Pin golangci-lint (the version the first run prints), ruff and checkov
+- [ ] Parse a real Trivy JSON report (reports-triage-api artifact) with the ingestor and update the fixture and tests
+- [ ] ml scripts depend on import order for sys.path setup (text_utils); move the path setup into common.py
+- [ ] Display the NVD notice (and the CISA and FIRST attributions) inside the application: reviewer start banner and a GET /about endpoint in triage-api. Update the docs only after it exists.
 
 ## Done
 
@@ -71,3 +76,4 @@ Claims-critical items must be resolved, or explicitly caveated in the docs, befo
 - [x] Investigation of why 0 of 70 Traefik advisories were flagged (docs/audit_pilot_1.md); the KEV check of the v3-only advisories was not run
 - [x] Audit rate versus KEV-based rate documented as different quantities (docs/audit_design.md)
 - [x] "Product-free is not vendor-free" stated in docs/evaluation.md
+- [x] Verified the NVD attribution sentence against the Terms of Use page (2026-12-21); README.md and data/README.md match

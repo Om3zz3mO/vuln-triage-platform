@@ -46,3 +46,4 @@ task eval:baselines   # compute baselines and write docs/
 ## Data attribution
 
 This product uses the NVD API but is not endorsed or certified by the NVD. Data also comes from CISA's KEV catalog and FIRST's EPSS. See [data/README.md](data/README.md) for terms.
+- The NVD terms ask services that use the NVD API to display the notice "This product uses the NVD API but is not endorsed or certified by the NVD." prominently within the application. This documentation carries the notice. The running services do not display it yet.

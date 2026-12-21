@@ -1,0 +1,40 @@
+name: Lint
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  # false = report only; true = findings fail the build (docs/decisions/004-ci-gates.md)
+  ENFORCE: "false"
+
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - uses: golangci/golangci-lint-action@v9
+        with:
+          version: v2.16.0
+          install-mode: goinstall
+          args: ${{ env.ENFORCE != 'true' && '--issues-exit-code=0' || '' }}
+
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install ruff==0.17.8
+      - name: ruff
+        run: |
+          ruff --version
+          ruff check services/scorer ml ${{ env.ENFORCE != 'true' && '--exit-zero' || '' }}
