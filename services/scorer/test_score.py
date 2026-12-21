@@ -94,3 +94,10 @@ def test_invalid_input_rejected(client, payload):
 def test_scrub_removes_only_leaky_sentences():
     out = scrub("A buffer overflow exists. Apple is aware of a report that this was actively exploited.")
     assert out == "A buffer overflow exists."
+
+def test_nan_cvss_score_adds_no_score_token():
+    from features import meta_tokens
+
+    toks = meta_tokens(RISKY_VEC, float("nan"), []).split()
+    assert "cvss_C_H" in toks
+    assert not any(t.startswith("cvss_score_") for t in toks)

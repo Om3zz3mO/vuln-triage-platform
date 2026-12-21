@@ -72,7 +72,7 @@ def main() -> None:
     df.to_parquet(out_dir / "dataset.parquet", index=False)
 
     meta = {
-        "built_at": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
+        "built_at": datetime.datetime.now(datetime.UTC).isoformat(timespec="seconds"),
         "kev_catalog_version": kev_version,
         "nvd_records": n_nvd,
         "rejected_removed": n_nvd - n_valid,

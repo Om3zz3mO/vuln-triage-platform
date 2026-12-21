@@ -19,7 +19,7 @@ def log_download(source: str, url: str, path: Path) -> None:
         "source": source,
         "url": url,
         "file": str(path.relative_to(ROOT)),
-        "retrieved_at": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
+        "retrieved_at": datetime.datetime.now(datetime.UTC).isoformat(timespec="seconds"),
         "bytes": path.stat().st_size,
         "sha256": h.hexdigest(),
     }

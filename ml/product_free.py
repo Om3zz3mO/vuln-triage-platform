@@ -1,4 +1,5 @@
 import warnings
+from collections import Counter
 
 import numpy as np
 import pandas as pd
@@ -13,7 +14,6 @@ from common import ROOT
 from text_utils import scrub
 from train_gb import CAT_KEYS, GRID, VAL_START, build, parse_vec
 from train_tfidf import meta_tokens, to_md
-from collections import Counter
 
 warnings.filterwarnings("ignore", category=FutureWarning)
 

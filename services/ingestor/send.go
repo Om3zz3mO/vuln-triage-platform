@@ -82,7 +82,7 @@ func (s *sender) post(ctx context.Context, f Finding) outcome {
 			continue
 		}
 		data, rerr := io.ReadAll(io.LimitReader(resp.Body, 1<<16))
-		resp.Body.Close()
+		_ = resp.Body.Close()
 		if rerr != nil {
 			lastErr = rerr
 			continue

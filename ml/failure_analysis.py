@@ -1,4 +1,3 @@
-import numpy as np
 import pandas as pd
 
 import text_utils  # noqa: F401
@@ -68,7 +67,7 @@ def main() -> None:
     worst_pos = missed.sort_values("score").head(N_CASES)
     worst_neg = t[t["label"] == 0].sort_values("score", ascending=False).head(N_CASES)
     cases = pd.concat([worst_pos.assign(kind="missed positive"), worst_neg.assign(kind="top-scored negative")])
-    cases = cases[["kind"] + keep + ["description"]].assign(description=lambda d: d["description"].str.slice(0, 300))
+    cases = cases[["kind", *keep, "description"]].assign(description=lambda d: d["description"].str.slice(0, 300))
     cases.to_csv(PROC / "failure_cases.csv", index=False)  # gitignored: pick a few examples by hand
 
     print("\nLowest-ranked positives:")

@@ -9,7 +9,11 @@ import numpy as np
 import pandas as pd
 import torch
 from sklearn.metrics import average_precision_score
-from transformers import AutoModelForSequenceClassification, AutoTokenizer, get_linear_schedule_with_warmup
+from transformers import (
+    AutoModelForSequenceClassification,
+    AutoTokenizer,
+    get_linear_schedule_with_warmup,
+)
 
 SEED, MAX_LEN, EPOCHS = 0, 256, 3
 NEG_PER_EPOCH, BS, LR = 20_000, 32, 3e-5
@@ -107,8 +111,6 @@ def run(name, tag, idx_rows, epochs, val=None):
 
 
 # %% Run every model with the same protocol
-import gc; gc.collect(); torch.cuda.empty_cache()
-RUN = ["deberta"]
 
 for key in RUN:
     name = MODELS[key]
@@ -136,7 +138,8 @@ for key in RUN:
             "sec_per_epoch": round(float(np.mean(secs)), 1),
             "peak_gpu_gb": round(torch.cuda.max_memory_allocated() / 1e9, 2),
             "total_min": round((time.time() - t_start) / 60, 1), "nonfinite_losses": bad1 + bad2}
-    json.dump(meta, open(f"{OUT}/{key}.json", "w"), indent=2)
+    with open(f"{OUT}/{key}.json", "w") as fh:
+        json.dump(meta, fh, indent=2)
     print(meta)
 
     del m2

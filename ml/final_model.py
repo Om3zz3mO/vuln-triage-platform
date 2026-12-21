@@ -49,10 +49,10 @@ def main() -> None:
     dataset_meta = json.loads((PROC / "dataset_meta.json").read_text(encoding="utf-8"))
     bundle["meta"] = {
         "version": "tfidf-lr-noprod-" + datetime.date.today().isoformat(),
-        "trained_at": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
+        "trained_at": datetime.datetime.now(datetime.UTC).isoformat(timespec="seconds"),
         "sklearn_version": sklearn.__version__,
         "params": {"C": C, "class_weight": None, "solver": "liblinear"},
-        "n_train": int(len(train)), "n_train_positives": int(y.sum()),
+        "n_train": len(train), "n_train_positives": int(y.sum()),
         "dataset": dataset_meta,
         "note": "Reference quantiles and cutoffs come from unlabeled test-set scores (2024-01 to 2025-06).",
     }

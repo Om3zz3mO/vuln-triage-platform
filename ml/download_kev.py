@@ -1,4 +1,5 @@
 import requests
+
 from common import RAW, UA, log_download
 
 URL = "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json"

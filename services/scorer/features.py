@@ -1,3 +1,4 @@
+import math
 import re
 
 import numpy as np
@@ -26,7 +27,7 @@ def meta_tokens(cvss_vector, cvss_score, cwes) -> str:
         for part in cvss_vector.split("/")[1:]:
             k, _, val = part.partition(":")
             toks.append(f"cvss_{KEYMAP.get(k, k)}_{val}")
-        if cvss_score is not None and cvss_score == cvss_score:  # not None, not NaN
+        if cvss_score is not None and not math.isnan(cvss_score):  # not None, not NaN
             toks.append(f"cvss_score_{int(cvss_score)}")
     else:
         toks.append("cvss_missing")
@@ -49,5 +50,5 @@ def score_records(bundle, records) -> np.ndarray:
 
 def cutoff_for_budget(scores, budget: float) -> float:
     """Score cutoff that flags the top `budget` share of the given scores."""
-    n = max(1, int(round(budget * len(scores))))
+    n = max(1, round(budget * len(scores)))
     return float(np.sort(scores)[::-1][n - 1])

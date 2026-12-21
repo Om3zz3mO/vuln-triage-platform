@@ -30,10 +30,10 @@ KEYWORDS = {
     "typeconf": r"type confusion", "xss": r"cross-site scripting",
 }
 GRID = [
-    dict(learning_rate=0.05, max_leaf_nodes=15, class_weight=None),
-    dict(learning_rate=0.05, max_leaf_nodes=31, class_weight=None),
-    dict(learning_rate=0.05, max_leaf_nodes=15, class_weight="balanced"),
-    dict(learning_rate=0.03, max_leaf_nodes=7, class_weight=None),
+    {"learning_rate": 0.05, "max_leaf_nodes": 15, "class_weight": None},
+    {"learning_rate": 0.05, "max_leaf_nodes": 31, "class_weight": None},
+    {"learning_rate": 0.05, "max_leaf_nodes": 15, "class_weight": "balanced"},
+    {"learning_rate": 0.03, "max_leaf_nodes": 7, "class_weight": None},
 ]
 
 

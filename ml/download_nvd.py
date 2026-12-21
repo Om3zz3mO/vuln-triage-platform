@@ -86,8 +86,7 @@ def main() -> None:
         if not items:
             break
         with open(out, "a", encoding="utf-8") as f:
-            for it in items:
-                f.write(json.dumps(slim(it)) + "\n")
+            f.writelines(json.dumps(slim(it)) + "\n" for it in items)
         start += len(items)
         print(f"{start}/{total}")
         if start >= total:

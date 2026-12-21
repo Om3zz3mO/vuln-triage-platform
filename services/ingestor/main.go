@@ -32,7 +32,7 @@ func openInput(path string, stdin io.Reader) (io.Reader, func(), error) {
 	if path == "-" {
 		return stdin, func() {}, nil
 	}
-	f, err := os.Open(path)
+	f, err := os.Open(path) //nolint:gosec // G304: the path is an operator-supplied command-line argument
 	if err != nil {
 		return nil, nil, err
 	}

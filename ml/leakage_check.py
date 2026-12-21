@@ -1,4 +1,3 @@
-from text_utils import STRONG, scrub
 import warnings
 
 import numpy as np
@@ -9,6 +8,7 @@ from sklearn.linear_model import LogisticRegression
 
 from baselines import evaluate
 from common import ROOT
+from text_utils import STRONG, scrub
 from train_tfidf import meta_tokens, to_md
 
 warnings.filterwarnings("ignore", category=FutureWarning)

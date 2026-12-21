@@ -1,7 +1,7 @@
-from text_utils import scrub
+import warnings
+
 import matplotlib
 import numpy as np
-import warnings
 import pandas as pd
 import scipy.sparse as sp
 from sklearn.feature_extraction.text import TfidfVectorizer
@@ -10,11 +10,12 @@ from sklearn.metrics import average_precision_score, precision_recall_curve
 
 from baselines import evaluate
 from common import ROOT
+from text_utils import scrub
 
 warnings.filterwarnings("ignore", category=FutureWarning)
 
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
+import matplotlib.pyplot as plt
 
 PROC = ROOT / "data" / "processed"
 DOCS = ROOT / "docs"
