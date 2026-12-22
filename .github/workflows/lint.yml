@@ -37,4 +37,4 @@ jobs:
       - name: ruff
         run: |
           ruff --version
-          ruff check services/scorer ml ${{ env.ENFORCE != 'true' && '--exit-zero' || '' }}
+          ruff check services/scorer ml controls ${{ env.ENFORCE != 'true' && '--exit-zero' || '' }}
