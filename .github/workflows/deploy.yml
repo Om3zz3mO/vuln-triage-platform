@@ -45,7 +45,7 @@ jobs:
       - name: Install Traefik
         run: |
           helm repo add traefik https://traefik.github.io/charts
-          helm install traefik traefik/traefik -n traefik --create-namespace --set service.type=ClusterIP --wait --timeout 180s
+          helm install traefik traefik/traefik -n traefik --create-namespace --set service.spec.type=ClusterIP --wait --timeout 180s
           helm list -n traefik
       - name: Install the chart
         run: |
