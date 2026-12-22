@@ -1,0 +1,6 @@
+apiVersion: v2
+name: vuln-triage
+description: Vulnerability triage API and scorer
+type: application
+version: 0.1.0
+appVersion: "0.1.0"

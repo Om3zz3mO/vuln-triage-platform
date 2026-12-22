@@ -1,0 +1,78 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-triage-api
+  namespace: {{ .Release.Namespace }}
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      {{- include "vt.selector" (dict "root" . "name" "triage-api") | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "vt.selector" (dict "root" . "name" "triage-api") | nindent 8 }}
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        {{- include "vt.podSecurity" . | nindent 8 }}
+      containers:
+        - name: triage-api
+          image: {{ .Values.triageApi.image }}
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: SCORER_URL
+              value: http://{{ .Release.Name }}-scorer:8000
+            - name: AUDIT_PROBS
+              value: {{ .Values.triageApi.auditProbs | quote }}
+          ports:
+            - containerPort: 8080
+          readinessProbe:
+            httpGet: {path: /healthz, port: 8080}
+          livenessProbe:
+            httpGet: {path: /healthz, port: 8080}
+          resources:
+            requests: {cpu: 50m, memory: 32Mi}
+            limits: {cpu: 500m, memory: 128Mi}
+          securityContext:
+            {{- include "vt.containerSecurity" . | nindent 12 }}
+          volumeMounts:
+            - {name: data, mountPath: /data}
+            - {name: tmp, mountPath: /tmp}
+      volumes:
+        - name: data
+          {{- if .Values.triageApi.persistence.enabled }}
+          persistentVolumeClaim:
+            claimName: {{ .Release.Name }}-triage-data
+          {{- else }}
+          emptyDir: {}
+          {{- end }}
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}-triage-api
+  namespace: {{ .Release.Namespace }}
+spec:
+  selector:
+    {{- include "vt.selector" (dict "root" . "name" "triage-api") | nindent 4 }}
+  ports:
+    - port: 8080
+      targetPort: 8080
+{{- if .Values.triageApi.persistence.enabled }}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ .Release.Name }}-triage-data
+  namespace: {{ .Release.Namespace }}
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: {{ .Values.triageApi.persistence.size }}
+{{- end }}

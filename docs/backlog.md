@@ -64,6 +64,7 @@ Claims-critical items must be resolved, or explicitly caveated in the docs, befo
 - [ ] Scorer image: 211 Debian and 12 Python findings; compare a smaller base or fewer packages, and bump any Python pins that have a fixed version
 - [ ] Add ingestor parser tests modelled on the real report (repeated CVEs across packages, TEMP-* ids)
 - [ ] Accepted-risk ignore file for scans (reason and expiry date per entry) when the first accepted finding appears
+- [ ] Record the severity breakdown of the no_cvss escalations in decision 002
 
 ## Done
 

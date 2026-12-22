@@ -1,0 +1,14 @@
+triageApi:
+  image: triage-api:ci
+  auditProbs: "0.055,0.024,0.0083,0.0024"
+  persistence:
+    enabled: true
+    size: 1Gi
+scorer:
+  image: scorer:ci
+  model:
+    # Set one of these. A ConfigMap holds at most 1 MiB, so the real model needs a volume claim.
+    configMap: ""
+    existingClaim: ""
+networkPolicy:
+  ingressNamespace: traefik
