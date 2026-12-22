@@ -62,3 +62,6 @@ jobs:
           kubectl -n triage get pods -o wide
           kubectl -n triage describe pods
           for d in vt-triage-api vt-scorer; do kubectl -n triage logs deploy/$d --tail=50 || true; done
+          kubectl get ingressclass
+          kubectl -n triage get ingress -o yaml
+          kubectl -n traefik logs deploy/traefik --tail=40 || true
