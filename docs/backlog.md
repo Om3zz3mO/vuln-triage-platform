@@ -60,7 +60,6 @@ Claims-critical items must be resolved, or explicitly caveated in the docs, befo
 - [ ] Prometheus rules: a sustained rate of scorer_unavailable escalations; an unusually high no_cvss share
 - [ ] Read the first lint and scan reports, fix the real findings, then set ENFORCE to "true" (decision 004); record accepted risks with a reason and an expiry date
 - [ ] Pin checkov (golangci-lint v2.16.0 and ruff 0.17.8 are pinned)
-- [ ] Parse a real Trivy JSON report (reports-triage-api artifact) with the ingestor and update the fixture and tests
 - [ ] ml scripts depend on import order for sys.path setup (text_utils); move the path setup into common.py
 
 ## Done
@@ -77,3 +76,4 @@ Claims-critical items must be resolved, or explicitly caveated in the docs, befo
 - [x] "Product-free is not vendor-free" stated in docs/evaluation.md
 - [x] Verified the NVD attribution sentence against the Terms of Use page (2026-12-21); README.md and data/README.md 
 - [x] Display the NVD notice inside the application (reviewer banner; triage-api GET /about)
+- [x] Parse a real Trivy JSON report with the ingestor (2026-12-22, scorer image: 223 records, 104 kept, 15 without a CVE id; triage-api image: 0 records)
