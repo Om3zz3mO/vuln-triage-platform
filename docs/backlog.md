@@ -61,6 +61,9 @@ Claims-critical items must be resolved, or explicitly caveated in the docs, befo
 - [ ] Read the first lint and scan reports, fix the real findings, then set ENFORCE to "true" (decision 004); record accepted risks with a reason and an expiry date
 - [ ] Pin checkov (golangci-lint v2.16.0 and ruff 0.17.8 are pinned)
 - [ ] ml scripts depend on import order for sys.path setup (text_utils); move the path setup into common.py
+- [ ] Scorer image: 211 Debian and 12 Python findings; compare a smaller base or fewer packages, and bump any Python pins that have a fixed version
+- [ ] Add ingestor parser tests modelled on the real report (repeated CVEs across packages, TEMP-* ids)
+- [ ] Accepted-risk ignore file for scans (reason and expiry date per entry) when the first accepted finding appears
 
 ## Done
 

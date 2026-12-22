@@ -53,3 +53,7 @@ Observations behind the design:
 Advisories without a CVE id are skipped and counted. Some of them appear to describe dependency issues (a Go standard library or gRPC bug, for example) that would be reported under their own CVEs when an image is scanned, but this has not been checked advisory by advisory. Newly published advisories appear after a CVE is assigned and the command is re-run.
 
 Unauthenticated GitHub requests have a low rate limit. A run makes about 6 to 8 requests. Set `GITHUB_TOKEN` to raise the limit.
+
+## First real Trivy report
+
+Checked on 2026-12-22 against the scorer image scan (Debian 13.8 base plus Python packages): 223 records, of which 104 kept, 104 repeats of the same CVE in the same target, and 15 skipped without a CVE id. All 15 were Debian `TEMP-*` placeholder ids (14 distinct) with severity LOW or UNKNOWN. 77 of the 104 kept findings (74%) carried a CVSS vector. A scan of the triage-api image reported no vulnerabilities (both the OS packages and the Go binary were analyzed).

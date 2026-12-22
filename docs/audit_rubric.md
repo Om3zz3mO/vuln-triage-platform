@@ -9,9 +9,11 @@ A real vulnerability that you would eventually fix is still "ok" if it would not
 
 ## Verdicts
 
-- **escalate**: yes. It usually needs most of these: reachable remotely (or from a normal user position) with no or little prior access, a serious outcome (code execution, authentication or authorization bypass, identity spoofing, credential or data exposure), and it applies to default or common configurations of widely deployed software. A note is required: say which signs apply.
-- **ok**: the dismissal was reasonable. Typical reasons: availability-only impact or impact limited to slowing a service, user or credential enumeration through timing, needs valid credentials or privileged access, needs an opt-in or unusual configuration, needs local access, theoretical or heavily constrained. A note is required when you hesitated.
+- **escalate**: yes. A serious outcome (code execution, privilege escalation, authentication or authorization bypass, credential or data exposure) and a realistic attack path: remote with little or no prior access, or a local privilege escalation on a default or common configuration of widely installed software. A note is required: say which applies.
+- **ok**: the dismissal was reasonable. Typical reasons: crash or denial of service only; a library function that is only dangerous if an application uses it in an unusual way; needs an unusual configuration, an administrator's action or a user running a crafted command; theoretical or heavily constrained.
 - **unclear**: you cannot tell from the text. Use rarely. A note is required: say what is missing.
+
+Judge the vulnerability, not your own environment. Not knowing whether a system uses the affected function is not "unclear". Use "unclear" only when the text does not say what the flaw allows.
 
 ## Rules
 
