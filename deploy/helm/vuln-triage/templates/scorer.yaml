@@ -1,0 +1,65 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-scorer
+  namespace: {{ .Release.Namespace }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      {{- include "vt.selector" (dict "root" . "name" "scorer") | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "vt.selector" (dict "root" . "name" "scorer") | nindent 8 }}
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        {{- include "vt.podSecurity" . | nindent 8 }}
+      containers:
+        - name: scorer
+          image: {{ .Values.scorer.image }}
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+          startupProbe:
+            httpGet: {path: /healthz, port: 8000}
+            failureThreshold: 30
+            periodSeconds: 2
+          readinessProbe:
+            httpGet: {path: /readyz, port: 8000}
+          livenessProbe:
+            httpGet: {path: /healthz, port: 8000}
+          resources:
+            requests: {cpu: 100m, memory: 256Mi}
+            limits: {cpu: "1", memory: 512Mi}
+          securityContext:
+            {{- include "vt.containerSecurity" . | nindent 12 }}
+          volumeMounts:
+            - {name: model, mountPath: /models, readOnly: true}
+            - {name: tmp, mountPath: /tmp}
+      volumes:
+        - name: model
+          {{- if .Values.scorer.model.existingClaim }}
+          persistentVolumeClaim:
+            claimName: {{ .Values.scorer.model.existingClaim }}
+          {{- else if .Values.scorer.model.configMap }}
+          configMap:
+            name: {{ .Values.scorer.model.configMap }}
+          {{- else }}
+          emptyDir: {}
+          {{- end }}
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}-scorer
+  namespace: {{ .Release.Namespace }}
+spec:
+  selector:
+    {{- include "vt.selector" (dict "root" . "name" "scorer") | nindent 4 }}
+  ports:
+    - port: 8000
+      targetPort: 8000

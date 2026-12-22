@@ -1,35 +1,9 @@
-import numpy as np
 import pytest
-import scipy.sparse as sp
 from fastapi.testclient import TestClient
-from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.linear_model import LogisticRegression
 
 import app as app_module
-from features import score_records, scrub, texts_and_metas
-
-RISKY = "Unauthenticated remote code execution in appliance gateway allows arbitrary commands."
-BENIGN = "Cosmetic display issue in desktop viewer plugin causes minor crash with crafted local file."
-RISKY_VEC = "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
-BENIGN_VEC = "CVSS:3.1/AV:L/AC:H/PR:H/UI:R/S:U/C:L/I:N/A:N"
-
-
-def make_bundle():
-    recs = ([(f"Unauthenticated remote code execution in appliance gateway version {i} allows arbitrary commands.",
-              RISKY_VEC, 9.8, []) for i in range(30)]
-            + [(f"Cosmetic display issue in desktop viewer plugin {i} causes minor crash with crafted local file.",
-                BENIGN_VEC, 2.5, []) for i in range(30)])
-    y = np.array([1] * 30 + [0] * 30)
-    texts, metas = texts_and_metas(recs)
-    tv = TfidfVectorizer(ngram_range=(1, 2), min_df=1, sublinear_tf=True)
-    mv = TfidfVectorizer(token_pattern=r"\S+", min_df=1, sublinear_tf=True)
-    X = sp.hstack([tv.fit_transform(texts), mv.fit_transform(metas)]).tocsr()
-    model = LogisticRegression(C=3, solver="liblinear", random_state=0).fit(X, y)
-    bundle = {"tv": tv, "mv": mv, "model": model, "meta": {"version": "test"}}
-    ref = score_records(bundle, recs)
-    bundle["ref_quantiles"] = np.quantile(ref, np.linspace(0, 1, 1001)).tolist()
-    bundle["cutoffs"] = {"0.05": float(np.median(ref))}
-    return bundle
+from features import scrub
+from testmodel import BENIGN, BENIGN_VEC, RISKY, RISKY_VEC, make_bundle
 
 
 @pytest.fixture()
@@ -58,7 +32,7 @@ def test_ready_and_response_shape(client):
     j = r.json()
     assert set(j) == {"score", "percentile", "flag", "budget", "model_version"}
     assert 0 <= j["percentile"] <= 100
-    assert j["model_version"] == "test"
+    assert j["model_version"] == "stand-in"
 
 
 def test_risky_scores_above_benign_and_flags(client):

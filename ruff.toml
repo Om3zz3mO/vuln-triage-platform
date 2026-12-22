@@ -6,7 +6,7 @@ select = ["E4", "E7", "E9", "F", "I", "UP", "SIM", "C4", "RUF", "FURB", "PLR0124
 
 [lint.isort]
 # local modules (ml/ and services/scorer/), so they sort apart from third-party packages
-known-first-party = ["app", "baselines", "common", "features", "text_utils", "train_gb", "train_tfidf"]
+known-first-party = ["app", "baselines", "common", "features", "text_utils", "train_gb", "train_tfidf", "testmodel"]
 
 [lint.per-file-ignores]
 # the ml scripts import after sys.path setup and matplotlib.use("Agg") on purpose

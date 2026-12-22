@@ -1,0 +1,58 @@
+name: Deploy test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  manifests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: helm lint deploy/helm/vuln-triage
+      - run: helm template vt deploy/helm/vuln-triage -n triage > rendered.yaml
+      - name: kubeconform
+        run: docker run --rm -i ghcr.io/yannh/kubeconform:latest -strict -summary - < rendered.yaml
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Checkov on rendered manifests (new check, report-only first)
+        run: |
+          pip install checkov
+          checkov -f rendered.yaml --framework kubernetes --compact --soft-fail
+
+  kind:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build images
+        run: |
+          docker build -f deploy/docker/go.Dockerfile --build-arg GO_VERSION="$(awk '/^go /{print $2}' go.mod)" --build-arg SERVICE=triage-api -t triage-api:ci .
+          docker build -f deploy/docker/scorer.Dockerfile -t scorer:ci .
+      - name: Build the stand-in model inside the scorer image
+        run: |
+          mkdir out && chmod 777 out
+          docker run --rm -v "$PWD/out:/out" -v "$PWD/services/scorer/testmodel.py:/app/testmodel.py:ro" \
+            scorer:ci python testmodel.py /out/scorer.joblib
+      - uses: helm/kind-action@v1
+        with:
+          cluster_name: ci
+      - name: Install the chart
+        run: |
+          kind load docker-image triage-api:ci scorer:ci --name ci
+          kubectl create namespace triage
+          kubectl label namespace triage pod-security.kubernetes.io/enforce=restricted
+          kubectl -n triage create configmap scorer-model --from-file=scorer.joblib=out/scorer.joblib
+          helm install vt deploy/helm/vuln-triage -n triage --set scorer.model.configMap=scorer-model --wait --timeout 180s
+      - name: Smoke test
+        run: bash deploy/test/smoke.sh
+      - name: Diagnostics on failure
+        if: failure()
+        run: |
+          kubectl -n triage get pods -o wide
+          kubectl -n triage describe pods
+          for d in vt-triage-api vt-scorer; do kubectl -n triage logs deploy/$d --tail=50 || true; done
