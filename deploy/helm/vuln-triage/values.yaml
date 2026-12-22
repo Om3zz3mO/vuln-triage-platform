@@ -12,3 +12,7 @@ scorer:
     existingClaim: ""
 networkPolicy:
   ingressNamespace: traefik
+ingress:
+  enabled: false
+  className: traefik
+  host: triage.local
