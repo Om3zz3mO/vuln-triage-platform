@@ -13,7 +13,7 @@ permissions:
 
 env:
   # false = scans report only; true = findings fail the build (docs/decisions/004-ci-gates.md)
-  ENFORCE: "false"
+  ENFORCE: "true"
 
 jobs:
   hadolint:

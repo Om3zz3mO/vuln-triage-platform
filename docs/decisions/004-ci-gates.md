@@ -12,6 +12,8 @@ The first run is report-only so the first findings can be read and triaged befor
 - Misconfigurations and secrets: fail on any finding not in a documented skip list. Each skip names its reason.
 - Accepted risks live in one reviewed list with a reason and an expiry date.
 Lint (golangci-lint and ruff, both version-pinned) has been enforced since 2026-12-21. Image, configuration and secret scans are still report-only.
+- Image vulnerability scans, configuration scans and the secret scan have been enforced since 2026-12-22. Baseline when enforcement started: the triage-api image had 0 findings; the scorer image had 223 (HIGH 51, MEDIUM 82, LOW 70, UNKNOWN 20, no CRITICAL), none of the HIGH ones with a fix available, so the gate (fixable HIGH and CRITICAL) passed. Checkov passed 97 checks with none failed.
+- A new fixable HIGH or CRITICAL finding can appear without any commit (a Debian fix lands before the upstream base image is rebuilt), so the weekly scheduled run can go red for reasons we cannot fix immediately. That is a signal to rebuild once the base image updates, not a code defect. A finding that must be accepted is listed with a reason and an expiry date in a reviewed ignore file; none exist yet.
 
 ## Why not enforce from the start
 
