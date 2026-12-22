@@ -53,7 +53,7 @@ jobs:
           kubectl create namespace triage
           kubectl label namespace triage pod-security.kubernetes.io/enforce=restricted
           kubectl -n triage create configmap scorer-model --from-file=scorer.joblib=out/scorer.joblib
-          helm install vt deploy/helm/vuln-triage -n triage --set scorer.model.configMap=scorer-model --wait --timeout 180s
+          helm install vt deploy/helm/vuln-triage -n triage --set scorer.model.configMap=scorer-model --set ingress.enabled=true --wait --timeout 180s
       - name: Smoke test
         run: bash deploy/test/smoke.sh
       - name: Diagnostics on failure
