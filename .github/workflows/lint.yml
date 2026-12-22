@@ -10,7 +10,7 @@ permissions:
 
 env:
   # false = report only; true = findings fail the build (docs/decisions/004-ci-gates.md)
-  ENFORCE: "false"
+  ENFORCE: "true"
 
 jobs:
   go:
