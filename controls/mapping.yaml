@@ -1,0 +1,32 @@
+# Framework references are a working interpretation, not an audit opinion. Verify them against the official texts.
+controls:
+  - id: VT-01
+    title: Changes are tested and linted before release
+    refs: {soc2: [CC8.1], iso27001: [A.8.28, A.8.29]}
+    checks: [go-test, py-test, go, python]
+    files: [.github/workflows/lint.yml]
+    limits: Branch protection is not verified, so a direct push to main is possible.
+  - id: VT-02
+    title: Images are scanned for vulnerabilities and have an SBOM
+    refs: {soc2: [CC7.1], iso27001: [A.8.8], cra: ["Annex I Part II (1)", "Annex I Part II (3)"]}
+    checks: ["go-images (triage-api)", "go-images (ingestor)", "go-images (reviewer)", scorer-image]
+    files: [docs/decisions/004-ci-gates.md]
+    limits: Only HIGH and CRITICAL findings with a fix block the build. Unfixed findings remain.
+  - id: VT-03
+    title: Configuration and secrets are scanned
+    refs: {soc2: [CC7.1], iso27001: [A.8.9]}
+    checks: [config-scan, hadolint]
+    files: [.github/workflows/images.yml]
+    limits: The secret scan covers the checked-out files, not git history.
+  - id: VT-04
+    title: Workloads are hardened and network access is restricted
+    refs: {soc2: [CC6.1, CC6.6], iso27001: [A.8.20, A.8.22], gdpr: ["Art. 32"]}
+    checks: [manifests, kind]
+    files: [deploy/helm/vuln-triage/templates/networkpolicy.yaml]
+    limits: Tested on a throwaway kind cluster only. Kubernetes Checkov results are report-only. The API has no authentication.
+  - id: VT-05
+    title: Model failures are handled and dismissals are audited
+    refs: {soc2: [CC7.2]}
+    checks: [go-test]
+    files: [docs/decisions/001-scorer-failure-mode.md, docs/decisions/002-missing-cvss.md, docs/audit_design.md]
+    limits: Audit pilots are small, non-random and single-reviewer. No miss rate has been established.
