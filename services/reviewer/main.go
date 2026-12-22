@@ -15,6 +15,8 @@ const (
 	reminder   = "Rubric: docs/audit_rubric.md. Judge only from what is shown here; do not look up KEV or EPSS.\n" +
 		"escalate = a security team should have looked at this finding. ok = the dismissal was reasonable.\n" +
 		"unclear = cannot tell from the text. Review in order and do not skip selectively.\n"
+	attribution = "This product uses the NVD API but is not endorsed or certified by the NVD.\n" +
+		"Exploitation labels come from CISA's Known Exploited Vulnerabilities catalog; EPSS scores from FIRST are used for comparison.\n"
 )
 
 func getenv(key, def string) string {
@@ -48,7 +50,7 @@ func run(args []string, in io.Reader, out, errOut io.Writer) int {
 			fmt.Fprintln(errOut, "error: -limit must be between 1 and 200")
 			return 2
 		}
-		fmt.Fprint(out, reminder, "\n")
+		fmt.Fprint(out, attribution, "\n", reminder, "\n")
 		n, err := review(context.Background(), newClient(*url), in, out, name, *limit)
 		fmt.Fprintf(out, "Recorded %d verdict(s) this session.\n", n)
 		if err != nil {
@@ -68,6 +70,7 @@ func run(args []string, in io.Reader, out, errOut io.Writer) int {
 			fmt.Fprintln(errOut, "error:", err)
 			return 1
 		}
+		fmt.Fprint(out, attribution, "\n")
 		printSummary(out, s)
 		return 0
 	default:

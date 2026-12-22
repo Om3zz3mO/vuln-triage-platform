@@ -33,6 +33,7 @@ func NewServer(store *Store, scorer Scorer, metrics *Metrics, reg *prometheus.Re
 func (s *Server) Routes() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", healthHandler)
+	mux.HandleFunc("GET /about", aboutHandler)
 	mux.HandleFunc("POST /findings", s.handleFinding)
 	mux.HandleFunc("GET /audit/queue", s.handleQueue)
 	mux.HandleFunc("POST /audit/{id}/verdict", s.handleVerdict)

@@ -5,6 +5,7 @@
 Raw third-party data is **never committed** to the repository (see `.gitignore`). Only the download and processing scripts under `ml/` are committed.
 
 This product uses the NVD API but is not endorsed or certified by the NVD.
+The reviewer CLI prints it when it starts, and triage-api serves it at `GET /about`.
 
 Every successful download is recorded in `data/raw/_manifest.jsonl`, which is also excluded from version control. Each record contains:
 
