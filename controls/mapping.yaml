@@ -5,7 +5,7 @@ controls:
     refs: {soc2: [CC8.1], iso27001: [A.8.28, A.8.29]}
     checks: [go-test, py-test, go, python]
     files: [.github/workflows/lint.yml]
-    limits: Branch protection is not verified, so a direct push to main is possible.
+    limits: A ruleset on main requires a pull request and passing checks. It was tested by hand and the generator does not verify it.
   - id: VT-02
     title: Images are scanned for vulnerabilities and have an SBOM
     refs: {soc2: [CC7.1], iso27001: [A.8.8], cra: ["Annex I Part II (1)", "Annex I Part II (3)"]}
@@ -30,3 +30,9 @@ controls:
     checks: [go-test]
     files: [docs/decisions/001-scorer-failure-mode.md, docs/decisions/002-missing-cvss.md, docs/audit_design.md]
     limits: Audit pilots are small, non-random and single-reviewer. No miss rate has been established.
+  - id: VT-06
+    title: Infrastructure definitions are validated
+    refs: {soc2: [CC8.1], iso27001: [A.8.9]}
+    checks: ["terraform (aws)", "terraform (gcp)"]
+    files: [deploy/terraform/README.md]
+    limits: Validated, not applied. Terraform Checkov results are report-only.
