@@ -23,7 +23,7 @@ controls:
     refs: {soc2: [CC6.1, CC6.6], iso27001: [A.8.20, A.8.22], gdpr: ["Art. 32"]}
     checks: [manifests, kind]
     files: [deploy/helm/vuln-triage/templates/networkpolicy.yaml]
-    limits: Tested on a throwaway kind cluster only. Kubernetes Checkov results are report-only. The API has no authentication.
+    limits: Tested on a throwaway kind cluster only. Image digest and pull-policy checks are skipped. The API has no authentication.
   - id: VT-05
     title: Model failures are handled and dismissals are audited
     refs: {soc2: [CC7.2]}

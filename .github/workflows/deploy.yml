@@ -14,16 +14,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: helm lint deploy/helm/vuln-triage
-      - run: helm template vt deploy/helm/vuln-triage -n triage > rendered.yaml
+      - run: helm template vt deploy/helm/vuln-triage -n triage --set ingress.enabled=true > rendered.yaml
       - name: kubeconform
         run: docker run --rm -i ghcr.io/yannh/kubeconform:latest -strict -summary - < rendered.yaml
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Checkov on rendered manifests (new check, report-only first)
+      - name: Checkov on rendered manifests
         run: |
           pip install checkov
-          checkov -f rendered.yaml --framework kubernetes --compact --soft-fail
+          # CKV_K8S_43 (digest) and CKV_K8S_15 (pull Always): images are built in CI and not published
+          checkov -f rendered.yaml --framework kubernetes --compact --skip-check CKV_K8S_43,CKV_K8S_15
 
   kind:
     runs-on: ubuntu-latest
@@ -41,13 +42,18 @@ jobs:
       - uses: helm/kind-action@v1
         with:
           cluster_name: ci
+      - name: Install Traefik
+        run: |
+          helm repo add traefik https://traefik.github.io/charts
+          helm install traefik traefik/traefik -n traefik --create-namespace --set service.spec.type=ClusterIP --wait --timeout 180s
+          helm list -n traefik
       - name: Install the chart
         run: |
           kind load docker-image triage-api:ci scorer:ci --name ci
           kubectl create namespace triage
           kubectl label namespace triage pod-security.kubernetes.io/enforce=restricted
           kubectl -n triage create configmap scorer-model --from-file=scorer.joblib=out/scorer.joblib
-          helm install vt deploy/helm/vuln-triage -n triage --set scorer.model.configMap=scorer-model --wait --timeout 180s
+          helm install vt deploy/helm/vuln-triage -n triage --set scorer.model.configMap=scorer-model --set ingress.enabled=true --wait --timeout 180s
       - name: Smoke test
         run: bash deploy/test/smoke.sh
       - name: Diagnostics on failure
@@ -56,3 +62,6 @@ jobs:
           kubectl -n triage get pods -o wide
           kubectl -n triage describe pods
           for d in vt-triage-api vt-scorer; do kubectl -n triage logs deploy/$d --tail=50 || true; done
+          kubectl get ingressclass
+          kubectl -n triage get ingress -o yaml
+          kubectl -n traefik logs deploy/traefik --tail=40 || true

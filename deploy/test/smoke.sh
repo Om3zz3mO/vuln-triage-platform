@@ -48,4 +48,11 @@ echo "== a labelled client reaches triage-api"
 test "$(probe allowed true http://vt-triage-api:8080/healthz)" = Succeeded
 echo "== an unlabelled pod cannot reach the scorer"
 test "$(probe blocked false http://vt-scorer:8000/healthz)" = Failed
+echo "== through Traefik: /about is served, the audit queue is not exposed"
+kubectl -n traefik port-forward svc/traefik 8081:80 >/tmp/pf2.log 2>&1 &
+PF2=$!
+trap 'kill $PF $PF2 2>/dev/null || true' EXIT
+for _ in $(seq 1 20); do curl -fsS -H 'Host: triage.local' localhost:8081/about && break; sleep 1; done
+curl -fsS -H 'Host: triage.local' localhost:8081/about | jq -e '.service == "triage-api"'
+test "$(curl -s -o /dev/null -w '%{http_code}' -H 'Host: triage.local' localhost:8081/audit/queue)" = 404
 echo "smoke test passed"
