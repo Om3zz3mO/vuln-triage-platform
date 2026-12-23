@@ -1,0 +1,30 @@
+name: Terraform
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  terraform:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        cloud: [aws, gcp]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - run: terraform fmt -check -recursive deploy/terraform
+      - run: terraform -chdir=deploy/terraform/${{ matrix.cloud }} init -backend=false
+      - run: terraform -chdir=deploy/terraform/${{ matrix.cloud }} validate
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Checkov (report-only until triaged)
+        run: |
+          pip install checkov
+          checkov -d deploy/terraform/${{ matrix.cloud }} --framework terraform --compact --soft-fail
