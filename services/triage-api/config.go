@@ -15,6 +15,8 @@ type Config struct {
 	ScorerTimeout  time.Duration
 	AuditProbs     [4]float64
 	EscalateNoCVSS bool
+	KEVPath        string
+	KEVReload      time.Duration
 }
 
 func getenv(key, def string) string {
@@ -63,5 +65,11 @@ func loadConfig() (Config, error) {
 		return c, fmt.Errorf("ESCALATE_NO_CVSS must be true or false")
 	}
 	c.EscalateNoCVSS = esc
+	c.KEVPath = os.Getenv("KEV_PATH")
+	reload, err := time.ParseDuration(getenv("KEV_RELOAD", "1h"))
+	if err != nil || reload <= 0 {
+		return c, fmt.Errorf("KEV_RELOAD must be a positive duration such as 1h")
+	}
+	c.KEVReload = reload
 	return c, nil
 }

@@ -34,9 +34,9 @@ The decision, score and model version were stored, so the dismissal could be rec
 
 | Action | Type | Status |
 |---|---|---|
-| Escalate any finding whose CVE is in KEV, regardless of score | Prevent | Open |
-| Escalate when the description states active exploitation | Prevent | Open |
-| Re-check stored dismissals when the KEV catalog updates, and alert | Detect | Open |
+| Escalate any finding whose CVE is in KEV, regardless of score | Prevent | done |
+| Escalate when the description states active exploitation | Prevent | done |
+| Re-check stored dismissals when the KEV catalog updates, and alert | Detect | Done (re-check and log); alert rule open |
 | Review low-severity findings in internet-facing products separately | Mitigate | Open |
 
 ## Lesson
