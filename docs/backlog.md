@@ -2,6 +2,11 @@
 
 Claims-critical items must be resolved, or explicitly caveated in the docs, before the repository is shared.
 
+## Priority
+
+- [ ] Escalation override for known exploitation (KEV list and exploitation statements), and re-check of stored dismissals
+- [ ] Verify the model SHA-256 before loading it
+
 ## Claims-critical
 
 - [ ] Verify the NVD attribution sentence word for word against the NVD terms page (data/README.md, README.md)
