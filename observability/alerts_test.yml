@@ -1,0 +1,22 @@
+rule_files: [alerts.yml]
+evaluation_interval: 1m
+tests:
+  - interval: 1m
+    input_series:
+      - {series: 'triage_reescalations_total{job="triage-api"}', values: '1x30'}
+      - {series: 'triage_scorer_errors_total{job="triage-api"}', values: '0+1x30'}
+      - {series: 'triage_scorer_latency_seconds_count{job="triage-api"}', values: '0+10x30'}
+    alert_rule_test:
+      - eval_time: 20m
+        alertname: DismissalReescalated
+        exp_alerts:
+          - exp_labels: {severity: page, job: triage-api}
+            exp_annotations: {summary: "A dismissed CVE is now in KEV; check the triage-api log"}
+      - eval_time: 20m
+        alertname: ScorerFailing
+        exp_alerts:
+          - exp_labels: {severity: page}
+            exp_annotations: {summary: "Over 5% of scorer calls are failing; findings are escalated unscored"}
+      - eval_time: 20m
+        alertname: KEVListMissing
+        exp_alerts: []

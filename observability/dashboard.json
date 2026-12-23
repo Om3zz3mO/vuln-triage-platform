@@ -1,0 +1,15 @@
+{
+  "title": "Vulnerability triage",
+  "schemaVersion": 39,
+  "time": {"from": "now-24h", "to": "now"},
+  "panels": [
+    {"id": 1, "type": "timeseries", "title": "Findings by reason", "gridPos": {"x": 0, "y": 0, "w": 12, "h": 8},
+     "targets": [{"expr": "sum by (reason) (rate(triage_findings_total[5m]))", "legendFormat": "{{reason}}"}]},
+    {"id": 2, "type": "timeseries", "title": "Scorer success ratio", "gridPos": {"x": 12, "y": 0, "w": 12, "h": 8},
+     "targets": [{"expr": "1 - sum(rate(triage_scorer_errors_total[5m])) / sum(rate(triage_scorer_latency_seconds_count[5m]))"}]},
+    {"id": 3, "type": "stat", "title": "Re-escalated dismissals", "gridPos": {"x": 0, "y": 8, "w": 12, "h": 6},
+     "targets": [{"expr": "sum(triage_reescalations_total)"}]},
+    {"id": 4, "type": "timeseries", "title": "Audit verdicts", "gridPos": {"x": 12, "y": 8, "w": 12, "h": 6},
+     "targets": [{"expr": "sum by (verdict) (triage_audit_verdicts_total)", "legendFormat": "{{verdict}}"}]}
+  ]
+}
