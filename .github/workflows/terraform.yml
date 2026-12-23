@@ -24,7 +24,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Checkov (report-only until triaged)
+      - name: Checkov
         run: |
           pip install checkov
-          checkov -d deploy/terraform/${{ matrix.cloud }} --framework terraform --compact --soft-fail
+          checkov -d deploy/terraform/${{ matrix.cloud }} --framework terraform --compact
