@@ -1,0 +1,25 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: vuln-triage
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/Om3zz3mO/vuln-triage-platform.git
+    targetRevision: main
+    path: deploy/helm/vuln-triage
+    helm:
+      parameters:
+        - {name: ingress.enabled, value: "true"}
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: triage
+  syncPolicy:
+    automated: {prune: true, selfHeal: true}
+    syncOptions: [CreateNamespace=true]
+    managedNamespaceMetadata:
+      labels:
+        pod-security.kubernetes.io/enforce: restricted
