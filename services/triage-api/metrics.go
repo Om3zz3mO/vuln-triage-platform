@@ -9,6 +9,8 @@ type Metrics struct {
 	AuditQueued   *prometheus.CounterVec
 	Verdicts      *prometheus.CounterVec
 	Duplicates    prometheus.Counter
+	Reescalations prometheus.Counter
+	KEVEntries    prometheus.Gauge
 }
 
 func NewMetrics(reg prometheus.Registerer) *Metrics {
@@ -29,6 +31,11 @@ func NewMetrics(reg prometheus.Registerer) *Metrics {
 		Duplicates: prometheus.NewCounter(prometheus.CounterOpts{
 			Name: "triage_duplicate_findings_total", Help: "Resubmitted findings that returned a stored decision."}),
 	}
+	m.Reescalations = prometheus.NewCounter(prometheus.CounterOpts{
+		Name: "triage_reescalations_total", Help: "Dismissed findings escalated because the CVE entered KEV."})
+	m.KEVEntries = prometheus.NewGauge(prometheus.GaugeOpts{
+		Name: "triage_kev_entries", Help: "Entries in the loaded KEV list. 0 means none is configured."})
+	reg.MustRegister(m.Reescalations, m.KEVEntries)
 	reg.MustRegister(m.Findings, m.ScorerErrors, m.ScorerLatency, m.AuditQueued, m.Verdicts, m.Duplicates)
 	return m
 }

@@ -22,6 +22,7 @@ type Server struct {
 	policy  Policy
 	timeout time.Duration
 	rnd     func() float64
+	kev     *KEV
 }
 
 func NewServer(store *Store, scorer Scorer, metrics *Metrics, reg *prometheus.Registry,
@@ -117,6 +118,9 @@ func (s *Server) handleFinding(w http.ResponseWriter, r *http.Request) {
 		log.Printf("scorer error for %s (failing closed): %v", f.CVE, scoreErr)
 	}
 	d := decide(res, scoreErr, hasCVSS(f), s.policy, s.rnd)
+	if reason := knownExploited(s.kev, f); reason != "" {
+		d = override(d, reason)
+	}
 
 	rec, created, err := s.store.InsertFinding(r.Context(), f, key, d)
 	if err != nil {

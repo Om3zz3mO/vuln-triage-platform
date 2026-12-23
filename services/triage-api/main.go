@@ -44,6 +44,18 @@ func main() {
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
+	if cfg.KEVPath != "" {
+		srv.kev = NewKEV(cfg.KEVPath)
+		n, err := srv.kev.Reload()
+		if err != nil {
+			log.Fatalf("KEV_PATH: %v", err)
+		}
+		srv.metrics.KEVEntries.Set(float64(n))
+		srv.recheck(ctx)
+		go srv.watchKEV(ctx, cfg.KEVReload)
+	} else {
+		log.Print("WARNING: KEV_PATH is not set; listed CVEs are not overridden")
+	}
 	done := make(chan struct{})
 	go func() {
 		<-ctx.Done()

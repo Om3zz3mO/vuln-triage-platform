@@ -50,6 +50,11 @@ CREATE TABLE IF NOT EXISTS audit_queue (
   note TEXT,
   reviewed_at TEXT
 );
+CREATE TABLE IF NOT EXISTS escalations (
+  finding_id INTEGER PRIMARY KEY REFERENCES findings(id),
+  reason TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);
 `
 
 // Store keeps findings and the audit queue in SQLite. It uses a single connection,
@@ -103,7 +108,9 @@ func (s *Store) GetByKey(ctx context.Context, key string) (FindingRecord, error)
 	var r FindingRecord
 	var score, pct sql.NullFloat64
 	err := s.db.QueryRowContext(ctx,
-		`SELECT id, cve, action, reason, score, percentile, model_version FROM findings WHERE dedupe_key = ?`, key).
+		`SELECT f.id, f.cve, CASE WHEN e.finding_id IS NULL THEN f.action ELSE 'escalate' END,
+		COALESCE(e.reason, f.reason), f.score, f.percentile, f.model_version
+		FROM findings f LEFT JOIN escalations e ON e.finding_id = f.id WHERE f.dedupe_key = ?`, key).
 		Scan(&r.ID, &r.CVE, &r.Action, &r.Reason, &score, &pct, &r.ModelVersion)
 	if errors.Is(err, sql.ErrNoRows) {
 		return r, ErrNotFound
@@ -134,7 +141,7 @@ func (s *Store) InsertFinding(ctx context.Context, f Finding, key string, d Deci
 		return FindingRecord{}, false, err
 	}
 	var score, pct *float64
-	if d.Reason != ReasonScorerUnavailable {
+	if d.Result.ModelVersion != "" {
 		sc, pc := d.Result.Score, d.Result.Percentile
 		score, pct = &sc, &pc
 	}

@@ -4,8 +4,9 @@ Claims-critical items must be resolved, or explicitly caveated in the docs, befo
 
 ## Priority
 
-- [ ] Escalation override for known exploitation (KEV list and exploitation statements), and re-check of stored dismissals
+- [x] Escalation override for known exploitation (KEV list and exploitation statements), and re-check of stored dismissals
 - [ ] Verify the model SHA-256 before loading it
+- [ ] Supply and refresh the KEV file in the Helm chart (it exceeds the ConfigMap size limit)
 
 ## Claims-critical
 
