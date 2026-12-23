@@ -1,0 +1,27 @@
+groups:
+  - name: vuln-triage
+    rules:
+      - alert: ScorerFailing
+        expr: sum(rate(triage_scorer_errors_total[5m])) / sum(rate(triage_scorer_latency_seconds_count[5m])) > 0.05
+        for: 10m
+        labels: {severity: page}
+        annotations: {summary: "Over 5% of scorer calls are failing; findings are escalated unscored"}
+      - alert: DismissalReescalated
+        expr: triage_reescalations_total > 0
+        labels: {severity: page}
+        annotations: {summary: "A dismissed CVE is now in KEV; check the triage-api log"}
+      - alert: KEVListMissing
+        expr: triage_kev_entries == 0
+        for: 15m
+        labels: {severity: ticket}
+        annotations: {summary: "No KEV list is loaded"}
+      - alert: ManyFindingsWithoutCVSS
+        expr: sum(rate(triage_findings_total{reason="no_cvss"}[1h])) / sum(rate(triage_findings_total[1h])) > 0.5
+        for: 1h
+        labels: {severity: ticket}
+        annotations: {summary: "Over half of findings have no CVSS vector"}
+      - alert: TriageApiDown
+        expr: up{job="triage-api"} == 0
+        for: 5m
+        labels: {severity: page}
+        annotations: {summary: "triage-api cannot be scraped"}

@@ -31,6 +31,9 @@ jobs:
           docker run --rm -i ghcr.io/yannh/kubeconform:latest -strict -summary \
             -schema-location default \
             -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json' -
+      - name: Unit-test the alert rules
+        run: |
+          docker run --rm --entrypoint promtool -v "$PWD/observability:/o:ro" -w /o prom/prometheus:v3.5.0 test rules alerts_test.yml      
 
   kind:
     runs-on: ubuntu-latest
