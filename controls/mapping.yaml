@@ -35,4 +35,4 @@ controls:
     refs: {soc2: [CC8.1], iso27001: [A.8.9]}
     checks: ["terraform (aws)", "terraform (gcp)"]
     files: [deploy/terraform/README.md]
-    limits: Validated, not applied. Terraform Checkov results are report-only.
+    limits: Validated, not applied. Three GKE Checkov checks are skipped with reasons in the code. Binary Authorization has no custom policy.

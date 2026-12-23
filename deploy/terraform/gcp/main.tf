@@ -29,6 +29,14 @@ resource "google_project_iam_member" "nodes" {
 }
 
 resource "google_container_cluster" "this" {
+  #checkov:skip=CKV_GCP_12:Dataplane V2 (ADVANCED_DATAPATH) has network policy enforcement built in and rejects the separate setting
+  #checkov:skip=CKV_GCP_69:GKE_METADATA is set on the node pool and the default pool is removed
+  #checkov:skip=CKV_GCP_65:Google Groups for RBAC needs a Workspace domain, which this project does not have
+
+  # Turns on enforcement of the project policy. The default policy allows all images.
+  binary_authorization {
+    evaluation_mode = "PROJECT_SINGLETON_POLICY_ENFORCE"
+  }
   name                        = "vuln-triage"
   location                    = var.region
   network                     = var.network
