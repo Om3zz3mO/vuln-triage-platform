@@ -1,49 +1,89 @@
 # Vulnerability Triage & Compliance-Evidence Platform
 
 ![CI](https://github.com/Om3zz3mO/vuln-triage-platform/actions/workflows/ci.yml/badge.svg)
+![Evidence](https://github.com/Om3zz3mO/vuln-triage-platform/actions/workflows/evidence.yml/badge.svg)
 
-Go services ingest public vulnerability data, a small ML model predicts which CVEs get added to CISA's Known Exploited Vulnerabilities (KEV) list, humans audit what the model dismisses, and CI generates compliance evidence as code.
+Scanners report more vulnerabilities than a team can read, and very few are ever exploited. This project ranks findings with a small model, overrides the model when exploitation is already known, lets people audit what it dismisses, and builds an evidence report from CI results. It is a portfolio project, not a production system.
 
-**Status: work in progress.** Data pipeline and baselines are done. Model training, the Go services, the CI evidence pipeline and the deployment manifests are still to come.
+```mermaid
+flowchart LR
+  src[Trivy, OSV, GitHub advisories] --> ing[ingestor]
+  ing --> api[triage-api]
+  api <--> sc[scorer]
+  kev[KEV list] --> api
+  api --> db[(SQLite)]
+  rev[reviewer CLI] <--> api
+  api --> met[metrics and alerts]
+```
 
-## Baseline results so far
+## Results
 
-Test set: 63,594 CVEs published 2024-01 to 2025-06, of which 282 (0.44%) are in KEV. Accuracy is not reported because it is meaningless at this base rate.
+Trained on CVEs published before 2024 and tested on 63,594 published 2024-01 to 2025-06, of which 282 (0.44%) are in CISA's KEV catalog. Accuracy is meaningless at this base rate.
 
-| Model | PR-AUC | Precision@100 |
+| PR-AUC | All positives | Excluding early-KEV |
 |---|---:|---:|
-| Random | 0.004 | n/a |
-| CVSS base score | 0.012 | 0.07 |
-| EPSS snapshot, all positives | 0.277 | 0.52 |
-| EPSS snapshot, excluding early-KEV | 0.053 | 0.12 |
+| Random | 0.004 | 0.002 |
+| CVSS base score | 0.012 | 0.007 |
+| **Served model (TF-IDF + logistic regression)** | **0.078** | **0.015** |
+| EPSS snapshot | 0.277 | 0.053 |
 
-"Excluding early-KEV" drops the 148 positives that were already in KEV when the EPSS snapshot was taken. Without that adjustment EPSS looks much better than it is. Details and caveats: [docs/baselines.md](docs/baselines.md).
+- **EPSS is better than this model on both views.** The model beats CVSS and does not beat EPSS.
+- At a 5% review budget it catches 51% of exploited CVEs (39% excluding early-KEV), with 4.5% precision.
+- Four transformers were tested and were not worth their cost.
 
-![Baseline PR curves](docs/baseline_pr_curve.png)
+"Early-KEV" means already in KEV when the EPSS score was taken. Details: [docs/evaluation.md](docs/evaluation.md).
 
-## Run it
+## What it cannot do
 
-Requires Go, Python 3.12 and [Task](https://taskfile.dev). Windows setup is the primary tested path.
+- It caught 2 of 35 exploited CVEs with CVSS below 7.
+- It scores findings without a CVSS vector very low, so they are escalated instead.
+- No audit miss rate has been established. The two pilots were small, non-random and single-reviewer.
+- The API has no authentication.
+- The Helm chart does not yet supply the KEV list.
+- Features come from NVD records as downloaded in 2026, not as they were at publication.
 
+## Engineering
+
+- Go services with table-driven tests; the scorer is Python and FastAPI.
+- CI: lint, tests, Trivy, Checkov, Hadolint, SBOMs, a kind cluster test with NetworkPolicy checks, and an [evidence report](controls/mapping.yaml). `main` requires a pull request and passing checks.
+- Deployment: hardened Helm chart behind Traefik. The Argo CD layout is schema-checked and never synced.
+- Terraform for AWS and GCP: [validated, not applied](deploy/terraform/README.md).
+
+## Try it (Windows PowerShell)
+
+Needs Go and Python 3.12. This uses a tiny **stand-in model**, so it needs no data download. Its scores mean nothing.
+
+```powershell
+cd services\scorer
+py -3.12 -m venv .venv
+.\.venv\Scripts\python -m pip install -r requirements.txt
+New-Item -ItemType Directory -Force ..\..\models | Out-Null
+.\.venv\Scripts\python testmodel.py ..\..\models\standin.joblib
+$env:SCORER_MODEL_PATH = "..\..\models\standin.joblib"
+.\.venv\Scripts\python -m uvicorn app:app --port 8000
 ```
-task test             # Go and Python tests
-task data             # download NVD, KEV and EPSS (set NVD_API_KEY first)
-task data:build       # build the labeled dataset with the time split
-task eval:baselines   # compute baselines and write docs/
+
+In a second terminal, from the repo root:
+
+```powershell
+$env:AUDIT_PROBS = "1,1,1,1"
+go run ./services/triage-api
 ```
+
+In a third:
+
+```powershell
+go run ./services/ingestor trivy -file services/ingestor/testdata/trivy_synthetic.json
+go run ./services/reviewer review -reviewer you
+go run ./services/reviewer summary
+```
+
+To build the real model: `task data`, `task data:build`, `task model:build`.
 
 ## Documentation
 
-- [Data sources, labels and leakage notes](data/README.md)
-- [Baseline results](docs/baselines.md)
+[Data and provenance](data/README.md) · [Evaluation](docs/evaluation.md) · [Audit design](docs/audit_design.md) · [Threat model](docs/threat-model.md) · [Simulated post-mortem](docs/postmortem-001.md) · [Decisions](docs/decisions) · [SLO](observability/slo.md) · [Backlog](docs/backlog.md)
 
-## Limitations
+## Attribution
 
-- NVD features come from records downloaded in 2026, so this is a retrospective temporal benchmark, not a strict point-in-time evaluation.
-- EPSS is a comparison baseline only, never a model feature.
-- Raw third-party data is not committed. The download scripts reproduce it.
-
-## Data attribution
-
-This product uses the NVD API but is not endorsed or certified by the NVD. Data also comes from CISA's KEV catalog and FIRST's EPSS. See [data/README.md](data/README.md) for terms.
-- The NVD terms ask services that use the NVD API to display the notice "This product uses the NVD API but is not endorsed or certified by the NVD." prominently within the application. This documentation carries the notice. The reviewer CLI prints it when it starts, and triage-api serves it at `GET /about`.
+This product uses the NVD API but is not endorsed or certified by the NVD. Exploitation labels come from CISA's KEV catalog and comparison scores from FIRST's EPSS. None of them endorses this project. The reviewer CLI and `GET /about` show the NVD notice.
