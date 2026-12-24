@@ -71,7 +71,18 @@ Tables: [docs/failure_analysis.md](failure_analysis.md).
 - **By time.** Recall falls from 63% (2024Q1) to 40–47% (2025). Quarters have 35–60 positives each, so this suggests drift without establishing it.
 - **Versus EPSS.** 77 of the 138 missed positives are in EPSS's own top 5%, but 54 of those are early-KEV (EPSS may have seen them). Of the 82 missed non-early positives, 23 are in EPSS's top 5%.
 
-[PICK EXAMPLES: three missed positives and three confident false positives, each with CVE id, percentile and a one-line note]
+### Examples
+
+Percentile is the rank among all test CVEs. "Not in KEV" refers to the catalog of 2026-12-19.
+
+| CVE | Percentile | What happened |
+|---|---:|---|
+| CVE-2025-4123 | 12.0 | Missed. Grafana XSS with open redirect, CVSS 6.1, in KEV |
+| CVE-2024-29745 | 22.3 | Missed. Local information disclosure, CVSS 5.5, in KEV |
+| CVE-2025-24984 | 33.7 | Missed. Windows NTFS disclosure needing physical access, CVSS 4.6, in KEV |
+| CVE-2025-21326 | 100 | False alarm. Internet Explorer RCE, terse title, not in KEV |
+| CVE-2024-21334 | 100 | False alarm. OMI RCE, CVSS 9.8, not in KEV |
+| CVE-2024-8638 | 100 | False alarm. Chrome V8 type confusion, not in KEV |
 
 ## When not to trust the model
 
@@ -79,7 +90,7 @@ Tables: [docs/failure_analysis.md](failure_analysis.md).
 2. **Terse vendor-style descriptions.** Short titles such as "Windows X Elevation of Privilege Vulnerability" and browser type-confusion entries reach the top percentile regardless of real-world exploitation. The model rewards vendor style as well as content.
 3. **Vendors it hasn't seen.** The with-products LR placed 1 of 55 positives from unseen vendors in its top 1000. This was not measured for the served model.
 4. **Later periods.** Performance may decline as the data moves away from the training period.
-5. **Vendor statements of exploitation.** The model never sees them (scrubbed). If a vendor says a CVE is exploited, escalate by rule.
+5. **Vendor statements of exploitation.** The model never sees them (scrubbed). triage-api escalates them by rule (`exploitation_reported`). CVEs in KEV are escalated as `known_exploited`, but only when `KEV_PATH` is set.
 6. **Probabilities.** Scores are not calibrated. Percentiles are relative to the 2024–2025 test distribution, which may differ from a live scan stream.
 7. **Findings without a CVSS vector.** In one probe, the same description moved from the 93rd to the 2nd percentile when the CVSS vector and score were removed. Training CVEs without a vector are mostly older ones (67% of train CVEs had one, against 100% of test CVEs), which likely teaches the model to read a missing vector as low risk. A finding without a vector should not be dismissed on the model's score alone.
 

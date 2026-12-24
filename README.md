@@ -16,6 +16,28 @@ flowchart LR
   api --> met[metrics and alerts]
 ```
 
+## Demo
+
+Real output from a local run on synthetic findings, trimmed.
+
+```text
+> go run ./services/ingestor trivy -file services/ingestor/testdata/trivy_synthetic.json
+Parsed 4 record(s): kept 3 (0 duplicate(s) within the input); skipped 1 without a CVE id, 0 without a description, 0 withdrawn.
+Sent 3 of 3: created 3 (escalated 1, dismissed 2), already known 0, rejected 0, failed 0, unsent 0.
+
+> go run ./services/reviewer review -reviewer you
+---- [1/2] CVE-2099-0002 ----
+CVSS: 2.5 (CVSS:3.1/AV:L/AC:H/PR:H/UI:R/S:U/C:L/I:N/A:N)
+A cosmetic display issue in a desktop viewer plugin causes a minor crash with a crafted local file.
+Should this dismissed finding have been escalated? o
+Recorded: ok
+[second item trimmed]
+
+> go run ./services/reviewer summary
+Dismissed findings: 2. Reviewed: 2. Misses (should have been escalated): 0. Unclear: 0.
+Warning: 2 reviews is below the design minimum of 200 (docs/audit_design.md).
+```
+
 ## Results
 
 Trained on CVEs published before 2024 and tested on 63,594 published 2024-01 to 2025-06, of which 282 (0.44%) are in CISA's KEV catalog. Accuracy is meaningless at this base rate.
