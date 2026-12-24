@@ -30,6 +30,7 @@ Claims-critical items must be resolved, or explicitly caveated in the docs, befo
 - [ ] Transformers: repeat DistilBERT with 3 seeds and more epochs before concluding anything; run one model per T4 in parallel next time
 - [ ] Choose and document the default review budget as a capacity decision (5% gives 51% recall, 10% gives 69%)
 - [ ] Move evaluate() out of baselines.py into a shared evaluation.py
+- [ ] Kustomize: deliberately cut, Helm covers the need
 
 ## Data pipeline
 
