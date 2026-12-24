@@ -1,0 +1,26 @@
+questions:
+  - id: Q1
+    control: VT-01
+    question: "Are changes tested before release?"
+    answer: "Yes. Tests and linting run on pull requests and are required to merge."
+  - id: Q2
+    control: VT-02
+    question: "Do you scan for vulnerabilities?"
+    answer: "Yes. Images are scanned in CI and an SBOM is produced."
+  - id: Q3
+    control: VT-03
+    question: "Do you scan for exposed secrets?"
+    answer: "Yes. CI scans the checked-out files for secrets."
+  - id: Q4
+    control: VT-04
+    question: "Is network access restricted?"
+    answer: "Yes, by NetworkPolicy in the deployment chart."
+  - id: Q5
+    control: null
+    question: "Do you enforce multi-factor authentication?"
+  - id: Q6
+    control: null
+    question: "Is data encrypted at rest?"
+  - id: Q7
+    control: null
+    question: "Have you had an external penetration test?"
