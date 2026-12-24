@@ -26,6 +26,9 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           EVIDENCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: python controls/generate.py
+      - name: Draft the questionnaire
+        if: always()
+        run: python controls/questionnaire.py evidence-report.json
       - name: Show in the run summary
         if: always()
         run: cat evidence-report.md >> "$GITHUB_STEP_SUMMARY" || true
@@ -33,4 +36,6 @@ jobs:
         if: always()
         with:
           name: evidence-report
-          path: evidence-report.*
+          path: |
+            evidence-report.*
+            questionnaire-draft.md

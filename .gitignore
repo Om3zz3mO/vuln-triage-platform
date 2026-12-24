@@ -12,3 +12,4 @@ data/*.csv
 models/
 triage.db*
 evidence-report.*
+questionnaire-draft.md
