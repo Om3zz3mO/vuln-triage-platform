@@ -32,7 +32,7 @@ The `traefik` command merges two sources by GHSA id. If an advisory is in both, 
 
 Both sources are needed. In the check below, a global-only fetch missed two advisories that have CVE ids, and the repository listing lacked nine that only the global database has.
 
-Reconciled on <date you ran it>:
+Reconciled on 20-11-2026:
 
 | | Records |
 |---|---:|
