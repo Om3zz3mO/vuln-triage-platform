@@ -32,7 +32,7 @@ The `traefik` command merges two sources by GHSA id. If an advisory is in both, 
 
 Both sources are needed. In the check below, a global-only fetch missed two advisories that have CVE ids, and the repository listing lacked nine that only the global database has.
 
-Reconciled on 20-11-2026:
+Reconciled on 2026-12-20:
 
 | | Records |
 |---|---:|
@@ -57,3 +57,7 @@ Unauthenticated GitHub requests have a low rate limit. A run makes about 6 to 8 
 ## First real Trivy report
 
 Checked on 2026-12-22 against the scorer image scan (Debian 13.8 base plus Python packages): 223 records, of which 104 kept, 104 repeats of the same CVE in the same target, and 15 skipped without a CVE id. All 15 were Debian `TEMP-*` placeholder ids (14 distinct) with severity LOW or UNKNOWN. 77 of the 104 kept findings (74%) carried a CVSS vector. A scan of the triage-api image reported no vulnerabilities (both the OS packages and the Go binary were analyzed).
+
+## Attribution and licence
+
+Advisory data comes from the [GitHub Advisory Database](https://github.com/github/advisory-database), licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), and from the advisories published by the Traefik project. Advisory text is not committed to this repository.

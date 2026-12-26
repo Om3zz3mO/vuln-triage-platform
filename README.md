@@ -49,7 +49,7 @@ Trained on CVEs published before 2024 and tested on 63,594 published 2024-01 to 
 | **Served model (TF-IDF + logistic regression)** | **0.078** | **0.015** |
 | EPSS snapshot | 0.277 | 0.053 |
 
-- **EPSS is better than this model on both views.** The model beats CVSS and does not beat EPSS.
+- **EPSS scores higher than this model on both views.** The gap is clear on all positives and much less certain excluding early-KEV. The model beats CVSS and does not beat EPSS.
 - At a 5% review budget it catches 51% of exploited CVEs (39% excluding early-KEV), with 4.5% precision.
 - Four transformers were tested and were not worth their cost.
 
@@ -104,7 +104,7 @@ To build the real model: `task data`, `task data:build`, `task model:build`.
 
 ## Documentation
 
-[Data and provenance](data/README.md) · [Evaluation](docs/evaluation.md) · [Audit design](docs/audit_design.md) · [Threat model](docs/threat-model.md) · [Simulated post-mortem](docs/postmortem-001.md) · [Decisions](docs/decisions) · [SLO](observability/slo.md) · [Backlog](docs/backlog.md)
+[Data and provenance](data/README.md) · [Evaluation](docs/evaluation.md) · [Audit design](docs/audit_design.md) · [Threat model](docs/threat-model.md) · [Simulated post-mortem](docs/postmortem-001.md) · [Decisions](docs/decisions) · [SLO](observability/slo.md) · [Sample evidence report](docs/samples/evidence-report.md) · [Sample questionnaire draft](docs/samples/questionnaire-draft.md) · [Backlog](docs/backlog.md)
 
 ## Attribution
 

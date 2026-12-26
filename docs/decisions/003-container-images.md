@@ -15,4 +15,4 @@ Status: accepted.
 - Base images are pinned by tag, not digest (backlog).
 - triage-api listens on all interfaces inside the container and has no authentication yet. It must not be exposed beyond the cluster until that is added.
 - The scorer image installs the full `requirements.txt`, which includes test libraries (backlog: a runtime-only list).
-- CI builds every image and smoke-tests the two that run as services. Scanning with Trivy and Checkov is the next step.
+- CI builds every image and smoke-tests the two that run as services. Scanning and gates are described in decision 004.
