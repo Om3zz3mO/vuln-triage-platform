@@ -84,6 +84,10 @@ Percentile is the rank among all test CVEs. "Not in KEV" refers to the catalog o
 | CVE-2024-21334 | 100 | False alarm. OMI RCE, CVSS 9.8, not in KEV |
 | CVE-2024-8638 | 100 | False alarm. Chrome V8 type confusion, not in KEV |
 
+## Outside check against CISA's assessments
+
+At a 5% budget, excluding KEV CVEs, the model flags 18.2% of CVEs that CISA rates automatable with total impact, against 4.8% of all assessed CVEs (EPSS: 16.2%). It flags only 3.1% of those with a proof of concept or active exploitation (EPSS: 9.3%). See [ssvc_comparison.md](ssvc_comparison.md).
+
 ## When not to trust the model
 
 1. **Low-severity exploited CVEs.** XSS, information disclosure and local or physical-access issues rank low. Use independent signals.

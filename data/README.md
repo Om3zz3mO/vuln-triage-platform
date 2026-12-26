@@ -131,3 +131,7 @@ A strict point-in-time evaluation would need historical NVD records or reliable 
 - [CISA KEV License](https://www.cisa.gov/sites/default/files/licenses/kev/license.txt)
 - [FIRST EPSS Data](https://www.first.org/epss/data.html)
 - [FIRST EPSS FAQ](https://www.first.org/epss/faq.html)
+
+## CISA Vulnrichment (comparison only)
+
+[cisagov/vulnrichment](https://github.com/cisagov/vulnrichment), CC0. SSVC values are used only to compare results, never for training. Downloaded by `ml/compare_ssvc.py` and logged in the manifest; not committed.
