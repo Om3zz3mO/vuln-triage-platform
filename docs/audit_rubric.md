@@ -1,6 +1,7 @@
-# Audit rubric (draft)
+# Audit rubric (draft 3, not yet tested)
 
 Reviewers see a CVE id, CVSS, CWE ids and the description. They do not see the model's score, percentile, stratum or decision. Each item is a finding the model dismissed.
+
 ## Question
 
 Given only this information, would you expect attackers to exploit this issue in the wild within about a year, so that a team with limited capacity should look at it before most other findings?

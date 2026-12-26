@@ -83,7 +83,7 @@ Each test CVE is matched with the first monthly snapshot on or after its publica
 
 Snapshots taken after publication can contain information from after publication. In particular, 148 of the 282 test positives were already in KEV on or before the snapshot used for them. Evaluation reports EPSS both with all positives and excluding these, as described in `docs/baselines.md`.
 
-The EPSS model version changed during the snapshot period, so historical comparisons span more than one model version.
+The snapshots span two model versions: v3, and v4 from 2025-03-17. v5 (2026-06-15) is later than every snapshot used. Historical comparisons therefore span more than one model version.
 
 ## Dataset statistics
 

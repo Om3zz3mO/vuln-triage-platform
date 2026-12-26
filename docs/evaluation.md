@@ -4,8 +4,8 @@ All results are on a time-split test set of 63,594 CVEs published 2024-01-01 to 
 
 ## Summary
 
-- A TF-IDF + logistic regression model built from the scrubbed description, CVSS fields and CWE ids is clearly better than CVSS alone and clearly worse than EPSS on every view.
-- Transformers (four tested) did not beat it, at much higher cost. Gradient boosting tied it.
+- A TF-IDF + logistic regression model built from the scrubbed description, CVSS fields and CWE ids scores well above CVSS alone and below EPSS on both views. The gap to EPSS is clear on all positives and much less certain on the excluding-early-KEV view (134 positives).
+- Transformers (four tested) did not beat it, at much higher cost. Gradient boosting with product features tied it; without them it was worse on all positives.
 - At a 5% review budget the model catches about half of the exploited CVEs, with 4.5% precision. It is a prioritization aid, not a detector.
 - Its blind spot is exploited CVEs with CVSS below 7: it caught 2 of 35.
 
@@ -37,7 +37,7 @@ What the paired comparisons support:
 
 ## Why not a transformer?
 
-Same data, seed, epochs (3), learning rate, batch size and max length for all four. Input: scrubbed description only.
+Same data, seed, epochs (3), learning rate, batch size and max length for all four. Input: scrubbed description only. Each epoch used all training positives and 20,000 sampled negatives (about 21,000 examples), not the full training set.
 
 | Model | Params | Sec/epoch | Peak GPU | PR-AUC (all) |
 |---|---:|---:|---:|---:|
@@ -101,7 +101,9 @@ Percentile is the rank among all test CVEs. "Not in KEV" refers to the catalog o
 - **Small fair-view sample.** 134 positives. Differences of a few thousandths of PR-AUC are noise.
 - **Label.** KEV membership is a proxy for exploitation. Absence from KEV does not mean never exploited.
 - **Single seed and one split** for all models.
-- **Scrubbing is a regex.** Some exploitation language may remain.
+- **Scrubbing is a regex.** Some exploitation language may remain. It also removes sentences that vendors wrote at patch time, which is legitimate signal.
+- **False alarms not investigated.** Top-ranked negatives were not checked for exploitation outside KEV.
+- **No intervals for precision@k.** Only PR-AUC has bootstrap intervals.
 - **Product-free is not vendor-free.** Descriptions still name vendors.
 
 ## Reproduce

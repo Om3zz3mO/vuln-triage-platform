@@ -23,7 +23,7 @@ A value that is not a `CVSS:`-prefixed vector (a v2 vector, free text) counts as
 
 ## Consequences
 
-- Escalation volume rises by the share of findings that lack a vector. It was 29% in the Traefik pilot; it is not yet known for real scan data. `triage_findings_total{reason="no_cvss"}` shows it.
+- Escalation volume rises by the share of findings that lack a vector. It was 29% in the Traefik pilot; in the first real scan (scorer image) it was 26% (27 of 104). `triage_findings_total{reason="no_cvss"}` shows it.
 - Escalated findings are not sampled for audit, so the audit's miss-rate estimate applies to dismissals of findings that have a CVSS vector.
 - A finding already stored keeps its original decision. Changing this policy does not re-decide stored findings.
 - No measurement exists yet of how many no-vector findings were real problems. Sampling escalated findings for review (backlog) would give that.
