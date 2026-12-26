@@ -29,7 +29,7 @@ controls:
     refs: {soc2: [CC7.2]}
     checks: [go-test]
     files: [docs/decisions/001-scorer-failure-mode.md, docs/decisions/002-missing-cvss.md, docs/audit_design.md]
-    limits: Audit pilots are small, non-random and single-reviewer. No miss rate has been established.
+    limits: Audit pilots are small, non-random, single-reviewer and not blind. No miss rate has been established.
   - id: VT-06
     title: Infrastructure definitions are validated
     refs: {soc2: [CC8.1], iso27001: [A.8.9]}

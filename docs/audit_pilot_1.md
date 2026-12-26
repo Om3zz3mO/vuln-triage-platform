@@ -44,3 +44,7 @@ What it showed:
 - KEV: none of the 49 CVEs in the v2-module file is in the KEV catalog downloaded on 2026-12-19. The v3-only advisories were not checked.
 - CVSS: 50 of the 70 kept advisories carry a CVSS vector.
 - Probe: one illustrative description scored at the 93.2nd percentile with a CVSS vector and a 9.1 score, and at the 1.8th percentile without them. Neither was flagged at the 5% budget. One text, one probe. Missing CVSS is a large driver of low scores, but it cannot be the only reason the model placed 52 of 70 advisories in its lowest stratum, since only 20 lack a vector.
+
+## How the verdicts were made
+
+The reviewer searched the web for CVEs to judge how critical they were. This departs from the rubric rule to decide from the displayed fields only, so the review was not blind: a search can reveal whether a CVE is known to be exploited.

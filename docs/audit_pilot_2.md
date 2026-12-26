@@ -39,3 +39,7 @@ Transcribed from the review session. The audit database itself was deleted.
 | 23 | CVE-2026-54369 | escalate |
 | 24 | CVE-2026-54371 | escalate |
 | 25 | CVE-2026-54370 | escalate |
+
+## How the verdicts were made
+
+The reviewer searched the web for CVEs to judge how critical they were. This departs from the rubric rule to decide from the displayed fields only, so the review was not blind: a search can reveal whether a CVE is known to be exploited.

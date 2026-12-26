@@ -58,8 +58,9 @@ Trained on CVEs published before 2024 and tested on 63,594 published 2024-01 to 
 ## What it cannot do
 
 - It caught 2 of 35 exploited CVEs with CVSS below 7.
+- It flags CVEs that CISA marks as having a proof of concept or active exploitation (KEV excluded) less often than CVEs overall: 3.1% against 4.8%.
 - It scores findings without a CVSS vector very low, so they are escalated instead.
-- No audit miss rate has been established. The two pilots were small, non-random and single-reviewer.
+- No audit miss rate has been established. The two pilots were small, non-random, single-reviewer and not blind.
 - The API has no authentication.
 - The Helm chart does not yet supply the KEV list.
 - Features come from NVD records as downloaded in 2026, not as they were at publication.
@@ -104,7 +105,7 @@ To build the real model: `task data`, `task data:build`, `task model:build`.
 
 ## Documentation
 
-[Data and provenance](data/README.md) · [Evaluation](docs/evaluation.md) · [Audit design](docs/audit_design.md) · [Threat model](docs/threat-model.md) · [Simulated post-mortem](docs/postmortem-001.md) · [Decisions](docs/decisions) · [SLO](observability/slo.md) · [Sample evidence report](docs/samples/evidence-report.md) · [Sample questionnaire draft](docs/samples/questionnaire-draft.md) · [Backlog](docs/backlog.md)
+[Data and provenance](data/README.md) · [Evaluation](docs/evaluation.md) · [CISA comparison](docs/ssvc_comparison.md) · [Audit design](docs/audit_design.md) · [Threat model](docs/threat-model.md) · [Simulated post-mortem](docs/postmortem-001.md) · [Decisions](docs/decisions) · [SLO](observability/slo.md) · [Sample evidence report](docs/samples/evidence-report.md) · [Sample questionnaire draft](docs/samples/questionnaire-draft.md) · [Backlog](docs/backlog.md)
 
 ## Attribution
 
