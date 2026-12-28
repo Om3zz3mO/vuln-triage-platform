@@ -11,5 +11,5 @@ data/*.csv
 /data/processed/
 models/
 triage.db*
-evidence-report.*
-questionnaire-draft.md
+/evidence-report.*
+/questionnaire-draft.md

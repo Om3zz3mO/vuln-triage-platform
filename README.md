@@ -105,7 +105,7 @@ To build the real model: `task data`, `task data:build`, `task model:build`.
 
 ## Documentation
 
-[Data and provenance](data/README.md) · [Evaluation](docs/evaluation.md) · [CISA comparison](docs/ssvc_comparison.md) · [Audit design](docs/audit_design.md) · [Threat model](docs/threat-model.md) · [Simulated post-mortem](docs/postmortem-001.md) · [Decisions](docs/decisions) · [SLO](observability/slo.md) · [Sample evidence report](docs/samples/evidence-report.md) · [Sample questionnaire](docs/samples/questionnaire-draft.md) · [Sample evidence report](docs/samples/evidence-report.md) · [Sample questionnaire draft](docs/samples/questionnaire-draft.md) · [Backlog](docs/backlog.md)
+[Data and provenance](data/README.md) · [Evaluation](docs/evaluation.md) · [CISA comparison](docs/ssvc_comparison.md) · [Audit design](docs/audit_design.md) · [Threat model](docs/threat-model.md) · [Simulated post-mortem](docs/postmortem-001.md) · [Decisions](docs/decisions) · [SLO](observability/slo.md) · [Sample evidence report](docs/samples/evidence-report.md) · [Sample questionnaire](docs/samples/questionnaire-draft.md) · [Backlog](docs/backlog.md)
 
 ## Attribution
 
